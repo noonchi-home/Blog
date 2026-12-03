@@ -22,52 +22,26 @@ import { withBase } from 'vitepress'
   <p class="np-meta">LG전자 × 한양대학교 · 소프트웨어공학 26-2 · Team Blitz</p>
 </div>
 
-## 들어가며
-
-거주자가 식탁을 떠났습니다. *로봇은 지금 컵을 치워도 될까요?*
-
-<div class="np-cards">
-<div class="np-callout">
-<span class="np-callout-icon">🏃</span>
-<div>
-
-**바로 치우면**
-
-거주자가 다시 쓰려던 컵까지 가져갈 수 있습니다.
-
-</div>
-</div>
-<div class="np-callout">
-<span class="np-callout-icon">🙋</span>
-<div>
-
-**매번 물으면**
-
-무언가 정리할 때마다 거주자가 답해야 합니다.
-
-</div>
-</div>
-</div>
+## Introduction
 
 <div class="np-callout">
-<span class="np-callout-icon">💡</span>
 <div>
 
-**로봇은 무엇을 스스로 확인하고, 언제 거주자에게 물어야 할까?**
-
-눈치(NOONCHI)는 LG의 홈 로봇 클로이드(CLOiD)를 위한 의사결정 시스템 프로토타입입니다. 로봇이나 물건이 아니라 **그 집에 사는 사람의 상태**를 FSM으로 따라가고, 상태가 바뀌는 순간에 먼저 돕습니다.
+눈치(NOONCHI)는 LG의 홈 로봇 클로이드(CLOiD)를 위한 의사결정 시스템 프로토타입입니다.
+로봇이나 물건이 아니라 **그 집에 사는 사람의 상태**를 FSM으로 따라가고, 상태가 바뀌는 순간에 먼저 돕습니다.
+로봇이 무엇을 스스로 확인하고 언제 거주자에게 물어야 하는지를, 집의 온톨로지와 사건의 맥락으로 판단합니다.
 
 </div>
 </div>
-
-## 소개
 
 <figure class="np-figure">
   <img :src="withBase('/blog/poster-2026-12-03.png')" alt="NOONCHI 포스터: 집 안 디지털 트윈 위의 사용자 FSM 상태와 컵 치우기 전이">
   <figcaption>집의 디지털 트윈 위에 거주자의 상태(마시기, TV 보기, 설거지)와, 전이에 붙은 할 일(컵 치우기)을 표시한 포스터.</figcaption>
 </figure>
 
-아래는 참고를 위한 자료입니다.
+## Demo Video
+
+<blockquote><p>시연 영상입니다.<br>영상은 준비 중입니다.</p></blockquote>
 
 <div class="np-band">Github Link</div>
 
@@ -94,6 +68,29 @@ import { withBase } from 'vitepress'
 
 ## 프로젝트 동기
 
+거주자가 식탁을 떠났습니다. *로봇은 지금 컵을 치워도 될까요?*
+
+<div class="np-cards">
+<div class="np-callout">
+<div>
+
+**바로 치우면**
+
+거주자가 다시 쓰려던 컵까지 가져갈 수 있습니다.
+
+</div>
+</div>
+<div class="np-callout">
+<div>
+
+**매번 물으면**
+
+무언가 정리할 때마다 거주자가 답해야 합니다.
+
+</div>
+</div>
+</div>
+
 눈치는 네 가지 생각 위에 만들었습니다.
 
 <div class="np-cards">
@@ -104,7 +101,6 @@ import { withBase } from 'vitepress'
 </div>
 
 <div class="np-callout">
-<span class="np-callout-icon">☕</span>
 <div>
 
 **컵 예시.** 거주자가 식탁에서 마시는 동안 사용자 FSM은 *마시기*에 있습니다. 거주자가 떠나면 타이머가 시작되고 에이전트는 뒤에서 치우기 계획을 준비합니다. 소파에 앉아 TV를 켜면 FSM이 *TV 보기*로 넘어가고 컵을 바로 치웁니다. 타이머 안에 돌아오면 계획을 버립니다. 로봇이 가는 도중에 컵을 다시 들면 로봇은 멈추고, 그날 밤 같은 실수를 하지 않도록 사용자 FSM을 고칩니다.
@@ -116,7 +112,6 @@ import { withBase } from 'vitepress'
 
 <div class="np-cards">
 <div class="np-callout">
-<span class="np-callout-icon">😕</span>
 <div>
 
 **As-Is**
@@ -129,7 +124,6 @@ import { withBase } from 'vitepress'
 </div>
 </div>
 <div class="np-callout">
-<span class="np-callout-icon">😊</span>
 <div>
 
 **To-Be (눈치)**
@@ -179,7 +173,7 @@ import { withBase } from 'vitepress'
 
 ## 주요 기능
 
-### 🧩 온톨로지로 묶은 장면 그래프
+### 온톨로지로 묶은 장면 그래프
 
 <div class="np-feature">
 <div><span class="np-step">VLM 입력</span></div>
@@ -222,7 +216,7 @@ VLM의 답 한 줄이 노드와 관계가 되어 장면 그래프를 이룹니�
 
 **같은 장면은 항상 같은 낱말이 됩니다.** 짧은 열거형 출력은 지연을 줄이고 환각의 여지를 줄이며, World State와 FSM 조건에 바로 들어갑니다. World State는 두 번 일치하면 관계를 더하고 세 번 놓치면 뺍니다. 시야 밖은 근거로 쓰지 않습니다.
 
-### 🧠 FSM으로 여닫는 선제적 판단
+### FSM으로 여닫는 선제적 판단
 
 <div class="np-feature">
 <div><span class="np-step">1. Trigger 인식</span></div>
@@ -267,10 +261,9 @@ Trigger가 거주자의 활동 FSM을 움직입니다. 전이마다 조건, 타�
 | 단계 (로봇 FSM) | move → pick → move → place |
 | 멈춤 조건 | `(person, holding, cup1)` 시작 |
 
-### 🌙 밤마다 스스로 고치는 기억
+### 밤마다 스스로 고치는 기억
 
 <div class="np-callout">
-<span class="np-callout-icon">🌙</span>
 <div>
 
 밤마다 에이전트는 그날의 기록(Trigger와 실행 결과)과 오늘의 사용자 FSM을 받아 **내일의 사용자 FSM**을 씁니다.
