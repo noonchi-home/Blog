@@ -360,11 +360,13 @@ body, .vp-doc {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--nc-tint);
+  /* 썸네일 바탕은 커버 배너와 같은 연한 brand 색 */
+  background: #ba5874;
 }
 .np-bookmark-thumb img {
-  width: 110px;
-  height: 110px;
+  /* 마스코트를 조금 크게 */
+  width: 150px;
+  height: 150px;
   object-fit: contain;
 }
 .np-bookmark-body {
