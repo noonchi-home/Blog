@@ -116,9 +116,9 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
 
 ### AI
 
-- **YOLO26**: 사람과 물건 감지 (ONNX)
+- **YOLO26**: 사람과 물건 감지 (Object Detection)
 - **Qwen3.5-35B-A3B (FP8)**: 장면 해석과 상태·행동 추론을 함께 맡는 공용 모델
-- **vLLM**: 모델 서빙 (OpenAI 호환 API)
+- **vLLM**: GPU 서버에서 Qwen3.5-35B-A3B를 띄워 Perception·Decision·Reflection 요청에 답하는 모델 서빙
 
 ### Communication
 
