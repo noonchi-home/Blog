@@ -145,9 +145,10 @@ body, .vp-doc {
 /* 슬라이드 1의 NOONCHI 워드마크 벡터 (커버 가운데, 부모 flex가 가운데 정렬) */
 .np-cover-title {
   position: relative;
-  height: 48px;
+  /* 48px에서 40% 키운 크기 */
+  height: 67px;
   width: auto;
-  max-width: 60%;
+  max-width: 70%;
 }
 .np-head {
   padding: 0;
@@ -169,10 +170,17 @@ body, .vp-doc {
 /* measure: 42 pt · 800 */
 .vp-doc .np-title {
   margin: 12px 0 18px;
-  font-size: 44px;
+  /* 긴 영문 제목이 한 줄에 들어가도록 화면 폭에 맞춰 줄인다 (본문 폭 688px에서 33px) */
+  font-size: clamp(14px, calc(4.6vw - 3px), 33px);
+  white-space: nowrap;
   font-weight: 800;
-  letter-spacing: .04em;
+  /* 자간 -1% (4%에서 10%p 줄였다가 5%p 다시 늘림) */
+  letter-spacing: -.01em;
   color: var(--nc-ink);
+}
+/* 제목 안의 "for": 제목(33) → 섹션(24) → 소제목(20)으로 두 단계 낮춘 크기 */
+.vp-doc .np-title-small {
+  font-size: .6em;
 }
 /* 제목 글자 대신 슬라이드 1의 NOONCHI 워드마크 벡터 (ink 색) */
 .vp-doc .np-title-mark {
