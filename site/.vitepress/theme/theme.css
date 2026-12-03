@@ -544,3 +544,21 @@ body, .vp-doc {
 /* 자기반성 다이어그램에서 쓰는 면과 선 */
 .np-diagram .s-tint-flat { fill: var(--nc-tint); }
 .np-diagram .l-rule { stroke: var(--nc-rule); stroke-width: 1; stroke-dasharray: 4 3; }
+
+/* Tech Stack 목록: 줄 간격은 기본(36px)에서 25%, 20%, 15%를 좁히고 5% 늘린 19.28px로 둔다 */
+.vp-doc .np-stack li {
+  margin-top: 3px;
+  line-height: 16.28px;
+  font-size: 12.8px; /* 기본 16px의 80% */
+}
+/* 분류(###) 사이와 제목 아래 간격도 줄인다: 분류 사이 36px → 23.26px, 제목 아래 16px → 10.88px */
+.vp-doc .np-stack h3:not(:first-child) {
+  margin-top: 23.26px;
+}
+.vp-doc .np-stack ul {
+  margin: 10.88px 0;
+}
+/* 분류 제목(###) 글자: 기본 20px에서 줄인 17px */
+.vp-doc .np-stack h3 {
+  font-size: 17px;
+}
