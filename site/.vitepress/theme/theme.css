@@ -78,12 +78,15 @@ body, .vp-doc {
   font-weight: 700;
   color: var(--nc-brand);
 }
+/* 섹션 표식: 사각형 대신 미어캣 발자국 벡터 (색은 마스크 위 brand) */
 .vp-doc h2::before {
   content: '';
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
   background: var(--nc-brand);
+  -webkit-mask: url('./meerkat-paw.svg') center / contain no-repeat;
+  mask: url('./meerkat-paw.svg') center / contain no-repeat;
 }
 .vp-doc h2 .header-anchor {
   top: 0;
