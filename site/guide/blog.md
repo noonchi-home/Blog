@@ -55,7 +55,14 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
 <div class="np-links">
 <div>
 <div class="np-band">Presentation</div>
-<p class="np-link-muted">발표 자료 준비 중</p>
+<a class="np-slide" href="https://www.figma.com/slides/HHTAZa23NhMIv4gPB71u2k/NOONCHI-PPT?node-id=22-4" target="_blank" rel="noreferrer">
+  <img :src="withBase('/blog/slides-cover.png')" alt="NOONCHI 발표 자료 표지">
+  <span class="np-slide-body">
+    <svg class="np-figma" viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+    <strong>NOONCHI PPT</strong>
+    <span class="np-link-muted">Figma Slides</span>
+  </span>
+</a>
 </div>
 <div>
 <div class="np-band">Documentation</div>
