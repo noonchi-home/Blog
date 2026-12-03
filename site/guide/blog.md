@@ -47,7 +47,7 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
   <span class="np-bookmark-body">
     <svg class="np-gh" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     <strong>noonchi-home</strong>
-    <span>NOONCHI Core, 대시보드, Android 앱, 디지털 트윈, 위키 저장소</span>
+    <span>NOONCHI Core, 대시보드, Android 앱, 디지털 트윈, 블로그 저장소</span>
     <span class="np-bookmark-url">https://github.com/noonchi-home</span>
   </span>
 </a>
@@ -94,7 +94,7 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
 
 NOONCHI는 이와 같은 고민에서 시작되었습니다
 
-## What NOONCHI Can Do
+## Solution
 
 <div class="np-cards">
   <div class="np-card"><span class="np-card-label">01</span><strong>Home Ontology</strong><span>VLM, FSM, 에이전트에서 사용되는 단어를 통일해 <br>별도의 변환 없이 이어지며 모든 판단에 근거가 남게 된다</span></div>
@@ -102,6 +102,23 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
   <div class="np-card"><span class="np-card-label">03</span><strong>Proactive Decision</strong><span>에이전트가 Scene Graph를 확인한다<br>확인한 Scene에 맞춰 사용자가 요청 하기 전에<br>어떤 시점에 어떤 방식으로 도울지 정한다</span></div>
   <div class="np-card"><span class="np-card-label">04</span><strong>Self-Reflection</strong><span>밤마다 잘못 행해진 도움을 돌아본다<br>이를 바탕으로 사용자 FSM의 조건과 타이머를 고친다</span></div>
 </div>
+<div class="np-band">01 Home Ontology</div>
+
+<OntologySceneDiagram />
+<p class="np-card-label">VLM, FSM, 에이전트에서 사용되는 단어를 통일해 별도의 변환 없이 이어지며 모든 판단에 근거가 남게 된다</p>
+<div class="np-band">02 User FSM</div>
+
+<UserFsmDiagram />
+
+<div class="np-band">03 Proactive Decision</div>
+
+<ExecTimingDiagram />
+
+<div class="np-band">04 Self-Reflection</div>
+
+<SelfReflectionDiagram />
+
+
 
 ## Overall Architecture
 

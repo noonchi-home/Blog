@@ -278,10 +278,16 @@ body, .vp-doc {
 .np-card-wide {
   grid-column: 1 / -1;
 }
-.np-card-label {
+/* 문단(p)에 붙여도 .vp-doc p 크기에 밀리지 않게 한다 */
+.np-card-label,
+.vp-doc p.np-card-label {
   font-size: 13px;
   font-weight: 700;
   color: var(--nc-brand);
+}
+/* 띠 아래 설명 문단은 카드 설명과 같은 글자색 */
+.vp-doc p.np-card-label {
+  color: var(--nc-secondary);
 }
 /* componentTitle */
 .np-card strong {
@@ -466,3 +472,75 @@ body, .vp-doc {
     padding: 16px 0;
   }
 }
+
+/* 슬라이드 19~21 다이어그램 (components/*.vue): 토큰 색만 쓴다 */
+.np-diagram {
+  margin: var(--nc-margin) 0;
+  padding: var(--nc-margin);
+  border: 1px solid var(--nc-grid);
+  background: var(--nc-paper);
+}
+.np-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+.np-diagram figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--nc-caption);
+}
+.np-diagram text {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--nc-ink);
+  text-anchor: middle;
+}
+.np-diagram .t-start { text-anchor: start; }
+.np-diagram .t-end { text-anchor: end; }
+.np-diagram .t-step text,
+.np-diagram .t-state,
+.np-diagram .t-pill,
+.np-diagram .t-pill text,
+.np-diagram .t-lane { font-size: 13px; font-weight: 700; }
+.np-diagram .t-head { font-size: 13px; font-weight: 700; text-anchor: start; }
+.np-diagram .t-body { text-anchor: start; fill: var(--nc-secondary); }
+.np-diagram .t-small { font-size: 10px; }
+.np-diagram .t-chip, .np-diagram .t-tag { font-size: 11px; font-weight: 700; }
+.np-diagram .f-on, .np-diagram text.f-on { fill: var(--nc-on-brand); }
+.np-diagram .f-brand, .np-diagram tspan.f-brand { fill: var(--nc-brand); }
+.np-diagram .f-ink { fill: var(--nc-ink); }
+.np-diagram .f-cap { fill: var(--nc-caption); }
+.np-diagram .s-brand { fill: var(--nc-brand); }
+.np-diagram .s-ink { fill: var(--nc-ink); }
+.np-diagram .s-on { fill: var(--nc-on-brand); }
+.np-diagram .s-on-brand { fill: var(--nc-paper); stroke: var(--nc-brand); stroke-width: 1; }
+.np-diagram .s-tint { fill: var(--nc-tint); stroke: var(--nc-brand); stroke-width: 1; }
+.np-diagram .s-panel { fill: var(--nc-panel); }
+.np-diagram .s-band { fill: var(--nc-tint); }
+.np-diagram .s-paper { fill: var(--nc-paper); stroke: var(--nc-ink); stroke-width: 1.5; }
+.np-diagram .s-paper-brand { fill: var(--nc-paper); stroke: var(--nc-brand); stroke-width: 1; }
+.np-diagram .l-ink { stroke: var(--nc-ink); stroke-width: 1.5; }
+.np-diagram .l-brand { stroke: var(--nc-brand); stroke-width: 1.5; }
+.np-diagram .l-grid { stroke: var(--nc-grid); stroke-width: 1; }
+/* 좁은 화면: 다이어그램 글자가 읽히도록 최소 폭을 두고 가로로 스크롤한다 */
+@media (max-width: 640px) {
+  .np-diagram {
+    overflow-x: auto;
+    padding: 12px;
+  }
+  .np-diagram svg {
+    min-width: 560px;
+  }
+}
+/* 온톨로지 다이어그램에서 쓰는 면 */
+.np-diagram .s-mid { fill: var(--nc-mid-tint); }
+.np-diagram .s-sec { fill: var(--nc-secondary); }
+.np-diagram .s-pale { fill: var(--nc-pale-neutral); }
+.np-diagram .s-paper-grid { fill: var(--nc-paper); stroke: var(--nc-neutral); stroke-width: 1; }
+.np-diagram .t-edge { font-size: 12px; }
+/* 자기반성 다이어그램에서 쓰는 면과 선 */
+.np-diagram .s-tint-flat { fill: var(--nc-tint); }
+.np-diagram .l-rule { stroke: var(--nc-rule); stroke-width: 1; stroke-dasharray: 4 3; }
