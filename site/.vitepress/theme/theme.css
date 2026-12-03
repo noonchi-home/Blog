@@ -190,7 +190,9 @@ body, .vp-doc {
 }
 .np-quotes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* 인용문 개수만큼 칸을 나눈다: 하나면 한 줄 전체 폭 */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: var(--nc-gap);
 }
 .vp-doc .np-quotes blockquote {
