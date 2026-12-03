@@ -145,9 +145,10 @@ body, .vp-doc {
 /* 슬라이드 1의 NOONCHI 워드마크 벡터 (커버 가운데, 부모 flex가 가운데 정렬) */
 .np-cover-title {
   position: relative;
-  height: 48px;
+  /* 48px에서 40% 키운 크기 */
+  height: 67px;
   width: auto;
-  max-width: 60%;
+  max-width: 70%;
 }
 .np-head {
   padding: 0;
@@ -169,10 +170,17 @@ body, .vp-doc {
 /* measure: 42 pt · 800 */
 .vp-doc .np-title {
   margin: 12px 0 18px;
-  font-size: 44px;
+  /* 긴 영문 제목이 한 줄에 들어가도록 화면 폭에 맞춰 줄인다 (본문 폭 688px에서 33px) */
+  font-size: clamp(14px, calc(4.6vw - 3px), 33px);
+  white-space: nowrap;
   font-weight: 800;
-  letter-spacing: .04em;
+  /* 자간 -1% (4%에서 10%p 줄였다가 5%p 다시 늘림) */
+  letter-spacing: -.01em;
   color: var(--nc-ink);
+}
+/* 제목 안의 "for": 제목(33) → 섹션(24) → 소제목(20)으로 두 단계 낮춘 크기 */
+.vp-doc .np-title-small {
+  font-size: .6em;
 }
 /* 제목 글자 대신 슬라이드 1의 NOONCHI 워드마크 벡터 (ink 색) */
 .vp-doc .np-title-mark {
@@ -182,7 +190,9 @@ body, .vp-doc {
 }
 .np-quotes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* 인용문 개수만큼 칸을 나눈다: 하나면 한 줄 전체 폭 */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: var(--nc-gap);
 }
 .vp-doc .np-quotes blockquote {
@@ -208,6 +218,30 @@ body, .vp-doc {
   background: var(--nc-panel);
   border-top: 1px solid var(--nc-rule);
   border-bottom: 1px solid var(--nc-rule);
+}
+/* 콜아웃 안 GIF 자리: 16:9 칸, 파일이 없으면 안내 글자만 보인다 */
+.np-callout > div {
+  flex: 1;
+  min-width: 0;
+}
+.np-gif {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--nc-paper);
+  border: 1px dashed var(--nc-neutral);
+}
+.np-gif > span {
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+.np-gif > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .np-callout > div > :first-child {
   margin-top: 0;
@@ -360,11 +394,13 @@ body, .vp-doc {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--nc-tint);
+  /* 썸네일 바탕은 커버 배너와 같은 연한 brand 색 */
+  background: #ba5874;
 }
 .np-bookmark-thumb img {
-  width: 110px;
-  height: 110px;
+  /* 마스코트를 조금 크게 */
+  width: 150px;
+  height: 150px;
   object-fit: contain;
 }
 .np-bookmark-body {
