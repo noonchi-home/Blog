@@ -102,29 +102,6 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
   <div class="np-card"><span class="np-card-label">03</span><strong>Proactive Decision</strong><span>에이전트가 Scene Graph를 확인한다<br>확인한 Scene에 맞춰 사용자가 요청 하기 전에<br>어떤 시점에 어떤 방식으로 도울지 정한다</span></div>
   <div class="np-card"><span class="np-card-label">04</span><strong>Self-Reflection</strong><span>밤마다 잘못 행해진 도움을 돌아본다<br>이를 바탕으로 사용자 FSM의 조건과 타이머를 고친다</span></div>
 </div>
-<div class="np-band">01 Home Ontology</div>
-
-<OntologySceneDiagram />
-<p class="np-card-label">VLM, FSM, 에이전트에서 사용되는 단어를 통일해 별도의 변환 없이 이어지며 모든 판단에 근거가 남게 된다</p>
-<div class="np-band">02 User FSM</div>
-
-<UserFsmDiagram />
-
-<div class="np-band">03 Proactive Decision</div>
-
-<ExecTimingDiagram />
-
-<div class="np-band">04 Self-Reflection</div>
-
-<SelfReflectionDiagram />
-
-
-
-## Overall Architecture
-
-<figure class="np-figure">
-  <img :src="withBase('/blog/architecture-overview.png')" alt="NOONCHI 시스템 아키텍처">
-</figure>
 
 ## Team Members
 

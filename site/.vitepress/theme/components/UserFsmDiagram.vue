@@ -68,6 +68,5 @@
       <path d="M206 318C166 300 166 360 206 342" class="l-brand" fill="none" marker-end="url(#ufsm-brand)" />
       <text x="160" y="333" class="t-edge t-end">자리 떠남 <tspan class="f-brand">/ 타이머 5초</tspan></text>
     </svg>
-    <figcaption>사용자 FSM. 장면이 바뀌면 LLM이 Trigger 하나를 고르고, 현재 상태에서 나가는 전이만 실행된다.</figcaption>
   </figure>
 </template>

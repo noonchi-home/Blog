@@ -67,6 +67,5 @@
       <path d="M576 250H586" class="l-ink" marker-end="url(#exec-ink)" />
       <text x="660" y="255" class="t-edge t-start f-brand">완료</text>
     </svg>
-    <figcaption>실행 시점. 사용자가 자리를 떠도 타이머만 걸고, TV를 켜고 앉는 순간 Agent가 지금 실행을 골라 로봇이 컵을 치운다.</figcaption>
   </figure>
 </template>

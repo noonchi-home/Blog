@@ -57,7 +57,6 @@
       <path d="M217 256H232" class="l-ink" marker-end="url(#refl-ink)" />
       <path d="M453 256H468" class="l-ink" marker-end="url(#refl-ink)" />
     </svg>
-    <figcaption>밤 자기반성. 낮의 기록으로 사용자 FSM을 고치고, 형식 검사를 통과한 수정만 다음 날 새 버전에 반영한다.</figcaption>
   </figure>
 </template>
 
