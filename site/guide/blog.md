@@ -65,13 +65,14 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
 
 ## Motivation
 
+<div class="np-gif"><img :src="withBase('/blog/user-leaves-table.gif')" alt="사용자가 식탁을 떠나는 장면"></div>
+
 **사용자가 식탁을 떠났습니다** ... *로봇은 지금 당장 컵을 치워야 될까요?*
 
 <div class="np-cards">
 <div class="np-callout">
 <div>
-<!-- GIF가 생기면 아래 div 안의 span을 지우고 <img :src="withBase('/blog/clear-now.gif')" alt="바로 치우는 장면"> 로 바꾼다 -->
-<div class="np-gif"><span>GIF 준비 중</span></div>
+<div class="np-gif"><img :src="withBase('/blog/clear-now.gif')" alt="바로 치우는 장면"></div>
 
 **바로 치운다면**
 
@@ -81,8 +82,7 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
 </div>
 <div class="np-callout">
 <div>
-<!-- GIF가 생기면 아래 div 안의 span을 지우고 <img :src="withBase('/blog/ask-every-time.gif')" alt="매번 묻는 장면"> 로 바꾼다 -->
-<div class="np-gif"><span>GIF 준비 중</span></div>
+<div class="np-gif"><img :src="withBase('/blog/ask-every-time.gif')" alt="매번 묻는 장면"></div>
 
 **매번 사용자에게 물어보면**
 
@@ -102,6 +102,12 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
   <div class="np-card"><span class="np-card-label">03</span><strong>Proactive Decision</strong><span>에이전트가 Scene Graph를 확인한다<br>확인한 Scene에 맞춰 사용자가 요청 하기 전에<br>어떤 시점에 어떤 방식으로 도울지 정한다</span></div>
   <div class="np-card"><span class="np-card-label">04</span><strong>Self-Reflection</strong><span>밤마다 잘못 행해진 도움을 돌아본다<br>이를 바탕으로 사용자 FSM의 조건과 타이머를 고친다</span></div>
 </div>
+
+## Overall Architecture
+
+<figure class="np-figure">
+  <img :src="withBase('/blog/architecture-overview.svg')" alt="NOONCHI 시스템 아키텍처">
+</figure>
 
 ## Team Members
 
