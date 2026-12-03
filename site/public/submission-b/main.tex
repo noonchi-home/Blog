@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-This project designs a CLOiD decision prototype that adapts assistance to the resident's activity and intentions. A separate vision-language model (VLM) proposes assistance from recent observations and procedural assistance memory (PAM) structured as a finite-state machine (FSM). Local twin-home checks missing information and execution outcomes and carries out authorized tasks at times that limit disruption. In the demonstration, a person performs refrigerator door closure on behalf of CLOiD, ThinQ controls the air conditioner, and a virtual dishwasher washes the cup.
+This project designs a CLOiD decision prototype that adapts assistance to the resident's activity and intentions. A vision-language model (VLM) describes each scene in fixed ontology keywords. A decision language model picks the trigger in the scene changes, and the resident's user finite-state machine (FSM) follows that trigger and passes the action on the transition to the robot. Local twin-home checks missing information and execution outcomes and carries out authorized tasks at times that limit disruption. In the demonstration, a person performs refrigerator door closure on behalf of CLOiD, ThinQ controls the air conditioner, and a virtual dishwasher washes the cup.
 \end{abstract}
 
 \section*{Role Assignments (till the middle of the term)}
@@ -51,7 +51,7 @@ Development manager & Jeong-O Heo & Coordinate schedules, progress, changes, int
 
 \section{INTRODUCTION}
 
-A refrigerator door needs to stay open while the resident retrieves ingredients. Once the resident moves to the counter, closing a door left open can help. PAM stores useful assistance and signs of transitions for each activity phase.
+A refrigerator door needs to stay open while the resident retrieves ingredients. Once the resident moves to the counter, closing a door left open can help. The user FSM stores each activity phase as a state and attaches useful assistance to the transitions between phases.
 
 Metacognition checks which information is missing and whether outcomes differ from expectations. The agent can request a view from above when it cannot see inside a cup. Empathetic intelligence guides how and when to assist. The agent defers nonurgent questions while the resident is drinking.
 
@@ -63,7 +63,7 @@ The demonstration follows one resident through meal preparation, eating, and res
 
 The system shall compare execution candidates with waiting by considering expected outcomes, disruption, and delay. It shall record the basis for each decision and its outcome by execution route.
 
-\req{MEM-01}{The system shall store activity phases, assistance conditions and actions, and transitions in FSM-structured PAM with versioned provenance.}
+\req{MEM-01}{The system shall store activity phases as states of a user FSM, with triggers and actions on its transitions, in versions with provenance.}
 
 \req{MEM-02}{The system shall use the day's fixed memory, recent observations, and task list for inference and distinguish action proposals, waiting, and response errors.}
 
@@ -148,7 +148,7 @@ Project expenses are limited to GPU usage for running the model and model servin
 
 \subsection{Assistance Proposals and Responses}
 
-twin-home sends recent observations, the day's PAM, and a task list to the model. It interprets the action index against the list sent with that request. An action index of -1 indicates waiting and creates no new goal. It records timeouts, unmatched responses, and out-of-range indices as errors. Existing goals remain active during waiting or response errors.~\cite{pam}
+For each new VLM answer, twin-home sends the judgment text, the user FSM, and the current state to the decision model. The model answers with a state, a trigger, and its evidence. twin-home accepts a camera trigger only when its evidence matches the trigger definition and a new line in the text, and records rejected answers with their reasons. The user FSM follows the transition for that trigger from the current state and passes its action to planning. No matching transition means waiting. The day and night prompts are translated into Korean and modified from the prompts of the PAM paper~\cite{pam}.
 
 \subsection{Twin State and Agent Execution}
 
@@ -230,7 +230,7 @@ twin-home records completion after reading the target setpoint back from the sam
 
 \subsection{Experience and Memory Updates}
 
-PAM stores the initial state and state list in JSON. Each state has an ID and description, rules that pair assistance conditions with actions, and next entries for destinations and transition conditions. twin-home links each version to its effective date, input records, and validation results. twin-home uses the same memory version throughout the day. At day's end, the previous memory, sampled observations, execution outcomes, and resident feedback inform revisions to states, assistance rules, and transition conditions. A version that passes format, state-reference, and action-list checks takes effect the next day. If validation fails, twin-home keeps the last valid version and logs the error. It records direct feedback and inferred reactions with separate sources. The model weights stay fixed as the JSON memory changes.
+The user FSM is stored in JSON as a list of states. Each state has an ID, an optional timer length, and next entries that list triggers, an optional action, and a destination. At day's end, nightly reflection sends the previous user FSM, the day's judgment record (the state and trigger chosen at each judgment), and the robot's execution record to the decision model once, and saves the returned FSM as the version for the next day. twin-home logs rule violations, such as words outside the lists, with that version. If the answer is not an FSM or the call fails, twin-home keeps the previous version. It records direct feedback and inferred reactions with separate sources. The model weights stay fixed as the JSON memory changes.
 
 \begin{thebibliography}{00}
 \bibitem{pam} D. Lee et al., \emph{An Agentic Framework for Proactive Robots with Procedural Assistance Memory}, arXiv:2610.21211, 2026. [Online]. Available: \url{https://arxiv.org/abs/2610.21211}
