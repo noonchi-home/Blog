@@ -59,7 +59,7 @@ CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 �
 </div>
 <div>
 <div class="np-band">Documentation</div>
-<p><a class="np-file" :href="withBase('/submission-b/specification.pdf')" target="_blank" rel="noreferrer"><span class="np-pdf">PDF</span><strong>Project Paper</strong></a> <span class="np-link-muted">specification.pdf · 51.9KB</span></p>
+<p><a class="np-file" :href="withBase('/paper/paper_Noonchi.pdf')" target="_blank" rel="noreferrer"><span class="np-pdf">PDF</span><strong>Project Paper</strong></a> <span class="np-link-muted">paper_Noonchi.pdf · 532.9KB</span></p>
 </div>
 </div>
 
