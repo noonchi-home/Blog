@@ -1,4 +1,4 @@
-name: Deploy NOONCHI Wiki
+name: Deploy NOONCHI Blog
 
 on:
   push:

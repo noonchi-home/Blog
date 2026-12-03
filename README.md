@@ -1,6 +1,6 @@
-# NOONCHI Wiki
+# NOONCHI Blog
 
-Documentation for the NOONCHI smart-home agent and CSE 406 project milestones.
+Project blog for the NOONCHI smart-home agent (CSE 406). It is published at https://noonchi-home.github.io/Blog/.
 
 - `site/guide/blog.md` is the only page. It summarizes the noonchi README in Korean and is served as the home page.
 - `site/public/blog/` contains the images used on that page.
