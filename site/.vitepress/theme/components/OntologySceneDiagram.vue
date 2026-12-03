@@ -83,6 +83,5 @@
       <text x="630" y="304" class="t-edge">소파1</text>
       <text x="630" y="318" class="t-small f-cap">장소 = 거실</text>
     </svg>
-    <figcaption>온톨로지로 제약한 장면그래프 생성. VLM은 최근 사진을 온톨로지의 단어로만 읽고, 그 결과가 장면그래프가 된다.</figcaption>
   </figure>
 </template>
