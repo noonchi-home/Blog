@@ -2,9 +2,9 @@
 
 Documentation for the NOONCHI smart-home agent and CSE 406 project milestones.
 
-- `site/index.md` and `site/guide/` contain the noonchi README in Korean, one page per section.
-- `site/submissions/` contains the CSE 406 milestone pages.
-- `site/public/submission-a/` and `site/public/submission-b/` contain English PDFs and LaTeX sources. The B source was reconstructed from its final PDF.
+- `site/guide/blog.md` is the only page. It summarizes the noonchi README in Korean and is served as the home page.
+- `site/public/blog/` contains the images used on that page.
+- `site/public/submission-b/` contains the project paper PDF, which the page links to directly, and its LaTeX source. The source was reconstructed from the final PDF.
 
 ## Local preview
 

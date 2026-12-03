@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#A1143E">
+  <!-- 발바닥 -->
+  <path d="M12 13.2c-3.3 0-5.8 2.7-5.8 5.4 0 2 1.4 3.4 3.2 3.4 1 0 1.8-.5 2.6-.5s1.6.5 2.6.5c1.8 0 3.2-1.4 3.2-3.4 0-2.7-2.5-5.4-5.8-5.4z"/>
+  <!-- 발가락 네 개와 긴 발톱 -->
+  <g transform="translate(4.6 11.6) rotate(-32)"><ellipse rx="1.5" ry="2.1"/><path d="M-.5-1.9 0-4.4.5-1.9z"/></g>
+  <g transform="translate(8.9 7.6) rotate(-11)"><ellipse rx="1.6" ry="2.3"/><path d="M-.55-2.1 0-4.8.55-2.1z"/></g>
+  <g transform="translate(15.1 7.6) rotate(11)"><ellipse rx="1.6" ry="2.3"/><path d="M-.55-2.1 0-4.8.55-2.1z"/></g>
+  <g transform="translate(19.4 11.6) rotate(32)"><ellipse rx="1.5" ry="2.1"/><path d="M-.5-1.9 0-4.4.5-1.9z"/></g>
+</svg>
