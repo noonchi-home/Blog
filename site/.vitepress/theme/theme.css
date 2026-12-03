@@ -1,46 +1,61 @@
+/* NOONCHI 디자인 토큰 v4.0.0 (NOONCHI-PPT 23~29쪽)을 웹 페이지에 옮긴 값
+   색 13역할 · Pretendard 600/700/800 · 좌우 여백 24 / 요소 사이 12 · 모서리 0 · 그림자 없음 */
 :root {
-  --vp-font-family-base: 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
-  --vp-c-brand-1: #a1143e;
-  --vp-c-brand-2: #b92a51;
-  --vp-c-brand-3: #971238;
-  --vp-c-brand-soft: rgb(161 20 62 / 9%);
-  --vp-c-bg: #fffcf8;
-  --vp-c-bg-alt: #f8f2ea;
-  --vp-c-bg-soft: #f6efe6;
-  --vp-c-divider: #e7dbce;
-  --wiki-cream: #f2e4d3;
+  /* 색상 역할 */
+  --nc-brand: #a1143e;       /* 섹션 · 핵심 수치 */
+  --nc-on-brand: #ffffff;    /* 브랜드 면 위 글자 */
+  --nc-ink: #2a2627;         /* 제목 · 본문 */
+  --nc-secondary: #574f50;   /* 보조 설명 */
+  --nc-caption: #645b5b;     /* 주석 · 출처 */
+  --nc-paper: #ffffff;       /* 흰 배경 · 표 본문 */
+  --nc-panel: #f6f6f6;       /* KPI · 해석 띠 */
+  --nc-neutral: #b9c0c4;     /* 비교 막대 · 전 상태 */
+  --nc-pale-neutral: #e8ebec;/* 단계의 중립 면 */
+  --nc-tint: #f4e5ea;        /* 단계의 연한 강조 */
+  --nc-mid-tint: #d698aa;    /* 중간 강조 면 */
+  --nc-rule: #dcb4bf;        /* 표 · 해석 띠의 선 */
+  --nc-grid: #e4e4e4;        /* 차트 눈금선 */
+
+  /* 간격 */
+  --nc-gap: 12px;
+  --nc-margin: 24px;
+
+  /* VitePress 기본 변수에 연결 */
+  --vp-font-family-base: 'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+  --vp-c-brand-1: var(--nc-brand);
+  --vp-c-brand-2: #ba5874;
+  --vp-c-brand-3: var(--nc-brand);
+  --vp-c-brand-soft: var(--nc-tint);
+  --vp-c-text-1: var(--nc-ink);
+  --vp-c-text-2: var(--nc-secondary);
+  --vp-c-text-3: var(--nc-caption);
+  --vp-c-bg: var(--nc-paper);
+  --vp-c-bg-alt: var(--nc-panel);
+  --vp-c-bg-soft: var(--nc-panel);
+  --vp-c-divider: var(--nc-grid);
+  --vp-c-gutter: var(--nc-grid);
+  --vp-code-bg: var(--nc-panel);
+  --vp-code-color: var(--nc-brand);
 }
-.dark {
-  --vp-c-brand-1: #ff8fab;
-  --vp-c-brand-2: #ffa4ba;
-  --vp-c-brand-3: #b63459;
-  --vp-c-brand-soft: rgb(255 143 171 / 14%);
-  --vp-c-bg: #201b1d;
-  --vp-c-bg-alt: #272123;
-  --vp-c-bg-soft: #302629;
-  --vp-c-divider: #483b3e;
-  --wiki-cream: #503c3a;
+
+/* 최소 굵기 600 */
+body, .vp-doc {
+  font-weight: 600;
+  color: var(--nc-ink);
 }
-.VPNavBarTitle .title {
-  letter-spacing: .11em;
-  font-weight: 850;
+.vp-doc p, .vp-doc li {
+  font-size: 16px;
+  line-height: 1.75;
 }
-.VPNavBarTitle .logo {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  margin-right: 9px;
-  border-radius: 9px;
-  background: var(--wiki-cream);
-}
-.VPSidebar .group {
-  padding-bottom: 9px;
+.vp-doc strong {
+  font-weight: 800;
 }
 .vp-doc h1, .vp-doc h2, .vp-doc h3 {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 .vp-doc a {
+  color: var(--nc-brand);
   text-underline-offset: .2em;
 }
 * {
@@ -48,4 +63,367 @@
 }
 *::-webkit-scrollbar {
   display: none;
+}
+
+/* section: 24 pt 모서리 표식 + 섹션명 (C03 헤더) */
+.vp-doc h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--nc-gap);
+  margin-top: 56px;
+  padding: 0 0 10px;
+  border-top: 0;
+  border-bottom: 1px solid var(--nc-brand);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--nc-brand);
+}
+.vp-doc h2::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--nc-brand);
+}
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+/* headline */
+.vp-doc h3 {
+  margin-top: 36px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--nc-ink);
+}
+
+/* 표: 선 0.6 · rule 색, 머리 panel, 설명 왼쪽 · 수치 가운데 */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.vp-doc tr {
+  background: var(--nc-paper);
+  border-top: 1px solid var(--nc-rule);
+}
+.vp-doc tr:nth-child(2n) {
+  background: var(--nc-paper);
+}
+.vp-doc th, .vp-doc td {
+  border: 0;
+  border-bottom: 1px solid var(--nc-rule);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vp-doc th {
+  background: var(--nc-panel);
+  color: var(--nc-ink);
+  font-weight: 700;
+  border-bottom: 1px solid var(--nc-brand);
+}
+.vp-doc td[style*='right'], .vp-doc th[style*='right'] {
+  text-align: center !important;
+}
+.vp-doc div[class*='language-'] {
+  border-radius: 0;
+}
+
+/* 커버: 연한 브랜드색 배너 + 가운데 흰 워드마크 */
+.np-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ba5874;
+}
+/* 슬라이드 1의 NOONCHI 워드마크 벡터 (커버 가운데, 부모 flex가 가운데 정렬) */
+.np-cover-title {
+  position: relative;
+  height: 48px;
+  width: auto;
+  max-width: 60%;
+}
+.np-head {
+  padding: 0;
+}
+.np-icon {
+  width: 112px;
+  height: 112px;
+  margin-top: -56px;
+  object-fit: contain;
+  /* 커버가 position: relative라 아이콘을 덮지 않도록 위로 올린다 */
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  /* 아이콘 원 안쪽은 흰색 */
+  background: var(--nc-paper);
+  border: 4px solid var(--nc-paper);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
+}
+/* measure: 42 pt · 800 */
+.vp-doc .np-title {
+  margin: 12px 0 18px;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--nc-ink);
+}
+/* 제목 글자 대신 슬라이드 1의 NOONCHI 워드마크 벡터 (ink 색) */
+.vp-doc .np-title-mark {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+.np-quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nc-gap);
+}
+.vp-doc .np-quotes blockquote {
+  margin: 0;
+  border-left: 2px solid var(--nc-brand);
+}
+.vp-doc .np-quotes blockquote p {
+  font-size: 15px;
+  color: var(--nc-ink);
+}
+.vp-doc .np-meta {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+
+/* 해석 띠 (C16): panel 면, 위쪽 rule 선 */
+.np-callout {
+  display: flex;
+  gap: var(--nc-gap);
+  margin: var(--nc-gap) 0;
+  padding: 16px var(--nc-margin);
+  background: var(--nc-panel);
+  border-top: 1px solid var(--nc-rule);
+  border-bottom: 1px solid var(--nc-rule);
+}
+.np-callout > div > :first-child {
+  margin-top: 0;
+}
+.np-callout > div > :last-child {
+  margin-bottom: 0;
+}
+
+/* 카드 (KPI 한 칸 C18): paper 면, grid 선, 모서리 0 */
+.np-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nc-gap);
+  margin: var(--nc-gap) 0;
+}
+.np-cards > .np-callout {
+  margin: 0;
+}
+.vp-doc a.np-card,
+.vp-doc div.np-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--nc-grid);
+  border-top: 2px solid var(--nc-brand);
+  background: var(--nc-paper);
+  color: var(--nc-ink);
+  text-decoration: none;
+}
+.vp-doc a.np-card:hover {
+  background: var(--nc-tint);
+}
+.np-card-wide {
+  grid-column: 1 / -1;
+}
+.np-card-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nc-brand);
+}
+/* componentTitle */
+.np-card strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.np-card span:last-child:not(.np-card-label) {
+  font-size: 13px;
+  color: var(--nc-secondary);
+}
+.np-cards-toc {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* 단계: 왼쪽 알약 (G01 트리거 노드) + 오른쪽 해석 띠 */
+.np-feature {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: var(--nc-gap);
+  align-items: start;
+}
+.np-feature + .np-feature {
+  margin-top: var(--nc-gap);
+}
+.np-feature .np-callout {
+  margin: 0;
+}
+.np-feature .np-callout table {
+  margin: 0;
+}
+.np-step {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--nc-brand);
+  color: var(--nc-on-brand);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 그림 */
+.np-figure {
+  margin: var(--nc-margin) 0;
+}
+.np-figure img {
+  width: 100%;
+  border: 1px solid var(--nc-grid);
+  background: var(--nc-paper);
+}
+.np-figure figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--nc-caption);
+}
+
+/* 팀 */
+.np-team {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--nc-gap);
+}
+.np-team-detail {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nc-margin);
+  margin-top: var(--nc-margin);
+}
+.vp-doc .np-member blockquote {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-left: 2px solid var(--nc-brand);
+}
+.vp-doc .np-member blockquote p {
+  font-weight: 700;
+  color: var(--nc-ink);
+}
+.vp-doc .np-role {
+  margin: 0;
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+.vp-doc .np-team-detail .np-member > p:last-child {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--nc-secondary);
+}
+
+/* 링크 모음: 띠 제목, 북마크 카드, 두 칸 링크 */
+.np-band {
+  margin: var(--nc-margin) 0 var(--nc-gap);
+  padding: 6px 12px;
+  background: var(--nc-panel);
+  border-left: 4px solid var(--nc-brand);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--nc-ink);
+}
+.vp-doc a.np-bookmark {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  overflow: hidden;
+  border: 1px solid var(--nc-grid);
+  color: var(--nc-ink);
+  text-decoration: none;
+}
+.vp-doc a.np-bookmark:hover {
+  border-color: var(--nc-brand);
+}
+.np-bookmark-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nc-tint);
+}
+.np-bookmark-thumb img {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}
+.np-bookmark-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px var(--nc-margin);
+}
+.np-bookmark-body strong {
+  font-size: 18px;
+}
+.np-bookmark-body span {
+  font-size: 14px;
+  color: var(--nc-secondary);
+}
+.vp-doc .np-bookmark-body .np-bookmark-url {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+.np-gh {
+  width: 22px;
+  height: 22px;
+}
+.np-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nc-margin);
+}
+.vp-doc .np-links p {
+  margin: 10px 0;
+}
+.vp-doc .np-link-muted {
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+.vp-doc a.np-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nc-ink);
+}
+.np-pdf {
+  padding: 1px 4px;
+  background: var(--nc-brand);
+  color: var(--nc-on-brand);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .np-quotes, .np-cards, .np-feature, .np-links, .np-team-detail,
+  .vp-doc a.np-bookmark {
+    grid-template-columns: 1fr;
+  }
+  .np-cards-toc, .np-team {
+    grid-template-columns: 1fr 1fr;
+  }
+  .np-cover {
+    height: 120px;
+  }
+  .np-bookmark-thumb {
+    padding: 16px 0;
+  }
 }
