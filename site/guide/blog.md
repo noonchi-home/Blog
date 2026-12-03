@@ -109,6 +109,47 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
   <img :src="withBase('/blog/architecture-overview.svg')" alt="NOONCHI 시스템 아키텍처">
 </figure>
 
+## Tech Stack
+
+<div class="np-callout np-stack">
+<div>
+
+### AI
+
+- **YOLO26**: 사람과 물건 감지 (ONNX)
+- **Qwen3.5-35B-A3B (FP8)**: 장면 해석과 상태·행동 추론을 함께 맡는 공용 모델
+- **vLLM**: 모델 서빙 (OpenAI 호환 API)
+
+### Communication
+
+- **Redis Streams**: Sensing·Decision·Execution 모듈 사이 이벤트 전달
+- **Tailscale**: 폰, Core, 가전을 잇는 사설 VPN
+- **MCP SDK**: 에이전트와 도구 연결
+
+### Data
+
+- **Neo4j**: Ontology, User FSM, Robot FSM, History를 한 그래프에 저장
+
+### Device Control
+
+- **matter.js**: Matter 가전 제어
+- **LG ThinQ**: LG 가전 연동
+
+### Backend & Frontend
+
+- **Node.js + TypeScript**: NOONCHI Core 서버
+- **React**: 실시간 대시보드
+- **three.js**: 3D 홈 디지털 트윈
+- **Expo (React Native)**: Android 앱과 카메라 센서
+
+### Cloud Infrastructure
+
+- **AWS EC2 g6e.2xlarge**: NVIDIA L40S 48GB 모델 서버
+- **Docker Compose**: 서버 배포
+
+</div>
+</div>
+
 ## Team Members
 
 <div class="np-team np-team-detail">
@@ -143,7 +184,7 @@ Department of Information Systems<br>humbahumba65@hanyang.ac.kr<br>https://githu
 
 > Jihun Shin
 
-<p class="np-role">Security Architecture & Privacy</p>
+<p class="np-role">Perception, Devices & Infrastructure</p>
 
 Department of Information Systems<br>	szhszh0221@gmail.com<br>https://github.com/jihoon0221
 
