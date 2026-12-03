@@ -27,7 +27,7 @@ import { withBase } from 'vitepress'
 
 CLOiD가 **사용자의 눈치**를 봅니다<br>
 **집에 거주하는 사용자 상태**를 FSM으로 따라가고, 상태가 변하는 순간에 **선제적으로** 돕습니다<br>
-CLOiD가 **사용자 Action의 맥락과 집 Ontology**에서 도출한 최선의 방법으로 사용자를 돕습니다
+CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 방법으로 사용자를 돕습니다
 
 </div>
 </div>
@@ -65,7 +65,7 @@ CLOiD가 **사용자 Action의 맥락과 집 Ontology**에서 도출한 최선�
 
 ## Motivation
 
-**사용자가 책상을 떠났습니다** ... *로봇은 지금 당장 컵을 치워야 될까요?*
+**사용자가 식탁을 떠났습니다** ... *로봇은 지금 당장 컵을 치워야 될까요?*
 
 <div class="np-cards">
 <div class="np-callout">
@@ -100,7 +100,7 @@ NOONCHI는 이와 같은 고민에서 시작되었습니다
   <div class="np-card"><span class="np-card-label">01</span><strong>Home Ontology</strong><span>VLM, FSM, 에이전트에서 사용되는 단어를 통일해 <br>별도의 변환 없이 이어지며 모든 판단에 근거가 남게 된다</span></div>
   <div class="np-card"><span class="np-card-label">02</span><strong>User FSM</strong><span>단순히 물건이 아닌 사용자의 상태를 모델링한다<br>로봇의 행동은 여기서 비롯된다</span></div>
   <div class="np-card"><span class="np-card-label">03</span><strong>Proactive Decision</strong><span>에이전트가 Scene Graph를 확인한다<br>확인한 Scene에 맞춰 사용자가 요청 하기 전에<br>어떤 시점에 어떤 방식으로 도울지 정한다</span></div>
-  <div class="np-card"><span class="np-card-label">04</span><strong>Self-Reflection</strong><span>밤마다 잘못 행해진 도움을 돌아본다<br>잘못 행해진 이유를 찾아 사용자 FSM과 타이머를 고친다</span></div>
+  <div class="np-card"><span class="np-card-label">04</span><strong>Self-Reflection</strong><span>밤마다 잘못 행해진 도움을 돌아본다<br>이를 바탕으로 사용자 FSM의 조건과 타이머를 고친다</span></div>
 </div>
 
 ## Overall Architecture
