@@ -219,6 +219,30 @@ body, .vp-doc {
   border-top: 1px solid var(--nc-rule);
   border-bottom: 1px solid var(--nc-rule);
 }
+/* 콜아웃 안 GIF 자리: 16:9 칸, 파일이 없으면 안내 글자만 보인다 */
+.np-callout > div {
+  flex: 1;
+  min-width: 0;
+}
+.np-gif {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--nc-paper);
+  border: 1px dashed var(--nc-neutral);
+}
+.np-gif > span {
+  font-size: 13px;
+  color: var(--nc-caption);
+}
+.np-gif > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .np-callout > div > :first-child {
   margin-top: 0;
 }
