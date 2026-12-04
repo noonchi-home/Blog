@@ -449,10 +449,71 @@ body, .vp-doc {
   gap: 6px;
   color: var(--nc-ink);
 }
+/* 시연 영상: 16:9 유튜브 플레이어, 영상이 없으면 재생 버튼 자리표시 */
+.vp-doc a.np-video,
+.np-video {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--nc-grid);
+  background: var(--nc-panel);
+}
+.vp-doc a.np-video:hover {
+  border-color: var(--nc-brand);
+}
+/* 블로그 안에서 바로 재생되는 유튜브 플레이어 */
+.np-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.np-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  border-radius: 12px;
+  background: var(--nc-brand);
+  opacity: 0.9;
+}
+/* 재생 삼각형 */
+.np-video-play::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-35%, -50%);
+  border-style: solid;
+  border-width: 10px 0 10px 17px;
+  border-color: transparent transparent transparent #fff;
+}
+.vp-doc a.np-video:hover .np-video-play {
+  opacity: 1;
+}
+/* 영상 ID가 비었을 때: 재생 버튼 아래에 안내 문구 */
+.np-video-empty > span:last-child {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 40px);
+  text-align: center;
+  font-size: 14px;
+  color: var(--nc-caption);
+}
+/* 발표 자료: 한국어(KOR)와 영어(ENG) 카드를 나란히 */
+.np-slides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
 /* 발표 자료 카드: 피그마 표지 썸네일 + 제목 */
 .vp-doc a.np-slide {
   display: block;
-  margin-top: 10px;
   overflow: hidden;
   border: 1px solid var(--nc-grid);
   color: var(--nc-ink);
