@@ -371,6 +371,8 @@ body, .vp-doc {
 }
 .vp-doc .np-team-detail .np-member > p:last-child {
   margin: 8px 0 0;
+  /* 긴 이메일·URL이 칸을 넘지 않게 줄바꿈 */
+  overflow-wrap: anywhere;
   font-size: 14px;
   color: var(--nc-secondary);
 }
@@ -558,6 +560,10 @@ body, .vp-doc {
   }
   .np-cards-toc, .np-team {
     grid-template-columns: 1fr 1fr;
+  }
+  /* 팀원 상세는 .np-team 2칸 규칙에 덮이지 않게 한 칸으로 */
+  .np-team.np-team-detail {
+    grid-template-columns: minmax(0, 1fr);
   }
   .np-cover {
     height: 120px;
