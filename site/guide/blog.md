@@ -31,7 +31,7 @@ const demoVideoId = 'k5W0V0jIbH0'
 
 CLOiD가 **사용자의 눈치**를 봅니다<br>
 **집에 거주하는 사용자 상태**를 FSM으로 따라가고, 상태가 변하는 순간에 **선제적으로** 돕습니다<br>
-CLOiD가 **User Action의 맥락과 Home Ontology**에서 도출한 최선의 방법으로 사용자를 돕습니다
+CLOiD는 온톨로지로 장면을 읽어 사용자의 상태를 추적하고, 도와야 할 때를 스스로 판단해 먼저 움직입니다
 
 </div>
 </div>
