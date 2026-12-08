@@ -506,45 +506,6 @@ body, .vp-doc {
   font-size: 14px;
   color: var(--nc-caption);
 }
-/* 발표 자료: 한국어(KOR)와 영어(ENG) 카드를 나란히 */
-.np-slides {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 10px;
-}
-/* 발표 자료 카드: 피그마 표지 썸네일 + 제목 */
-.vp-doc a.np-slide {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--nc-grid);
-  color: var(--nc-ink);
-  text-decoration: none;
-}
-.vp-doc a.np-slide:hover {
-  border-color: var(--nc-brand);
-}
-.np-slide img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-bottom: 1px solid var(--nc-grid);
-}
-.np-slide-body {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-}
-.np-slide-body strong {
-  font-size: 15px;
-}
-.np-figma {
-  width: 12px;
-  height: 18px;
-  flex: none;
-}
 .np-pdf {
   padding: 1px 4px;
   background: var(--nc-brand);
