@@ -1,0 +1,698 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[
+  BoldFont=texgyretermes-bold.otf,
+  ItalicFont=texgyretermes-italic.otf,
+  BoldItalicFont=texgyretermes-bolditalic.otf]
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta,shapes.misc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\refname}{REFERENCES}
+\def\UrlBreaks{\do\/\do\-\do\_}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\req}[2]{\par\noindent\textbf{#1.} #2\par\smallskip}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\definecolor{c27}{HTML}{4C72B0}\definecolor{c35}{HTML}{DD8452}\definecolor{c9}{HTML}{55A868}\definecolor{c4}{HTML}{C44E52}
+\algrenewcommand\algorithmiccomment[1]{\hfill$\triangleright$ #1}
+
+\title{Agentic FSM for Proactive Home Robot\\[2pt]\large NOONCHI --- Group Blitz}
+\author{\IEEEauthorblockN{Jeong-O Heo}
+\IEEEauthorblockA{\footnotesize Group Blitz\\Department of Information Systems\\Hanyang University\\Seoul, South Korea\\hjo0225@hanyang.ac.kr}
+\and
+\IEEEauthorblockN{Jihun Shin}
+\IEEEauthorblockA{\footnotesize Group Blitz\\Department of Information Systems\\Hanyang University\\Seoul, South Korea\\szhszh0221@gmail.com}
+\and
+\IEEEauthorblockN{Seokjun Park}
+\IEEEauthorblockA{\footnotesize Group Blitz\\Department of Information Systems\\Hanyang University\\Seoul, South Korea\\david1127@hanyang.ac.kr}
+\and
+\IEEEauthorblockN{Junhyeong Kim}
+\IEEEauthorblockA{\footnotesize Group Blitz\\Department of Information Systems\\Hanyang University\\Seoul, South Korea\\humbahumba65@hanyang.ac.kr}
+}
+
+\begin{document}
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+NOONCHI, built by Group Blitz, is a prototype of the decision system for CLOiD, LG's home robot. It addresses when a home robot should help first: a robot that clears a cup the moment the resident leaves the table may take a cup still in use, while a robot that asks every time burdens the resident. Our key idea is to turn what the robot sees into the words of a shared home-robot ontology, so that every judgment, timer, and nightly revision operates on one structured vocabulary. On this ontology NOONCHI tracks a user FSM, a finite-state machine of the resident's activities. An Android phone serves as the robot's camera; on the GPU, YOLOE-26, RTMW, and Gaze-LLE find objects, body keypoints, and gaze, and deterministic rules turn them into ontology keywords. Every two seconds a language model names the trigger in the recent keyword changes, while deterministic code, not the model, moves the user FSM, controls its timers, and releases a robot task only on an allowed transition; the decision and reflection models receive text only, never images. A plan prepared in the background runs as robot-FSM steps (move, pick, move, place) and stops when the resident picks the cup up again. Each night the agent reviews the day and writes the next day's user FSM, which code checks against the ontology. The system runs on a GPU inference engine (AWS EC2 g6e.2xlarge, NVIDIA L40S 48\,GB) and is intended to move to the robot's onboard computer; there, Qwen3.5-35B-A3B reduced the median judgment time from 6.22\,s (Qwen3.5-27B) to 1.31\,s while answering 134 versus 132 of 180 decisions correctly. Running the perception models and the decision LLM together on that GPU, a photo takes 83--142\,ms, a judgment every 2\,s takes a median of 0.8--0.9\,s, and the agent names 56--57 of the 64 answer triggers in four home videos. The Node.js and TypeScript server, the Android app, and the dashboard are implemented.
+\end{abstract}
+
+\section*{Role Assignments}
+Table~\ref{tab:roles} lists each member's roles and tasks.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Role Assignments}
+\label{tab:roles}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} p{1.7cm} Y@{}}
+\toprule
+Roles & Name & Task description and etc. \\
+\midrule
+Development Manager, Software Developer (Integration, Front-end) & Jeong-O Heo & Jeong-O Heo coordinates the schedule, integration, and deliverables, and keeps the meeting records and the sprint board. He designed the node-and-topic message bus and World State of NOONCHI Core and built its goal, manager, and execution layers: the clear-cup plan, the step tracker that cancels on a stop condition, and the appliance adapters for Matter, LG ThinQ, and the infrared TV path. He built the Android app (QR pairing, address and floor plan, reference photos, appliance and remote registration), the WebXR phone page that streams frames and AR pose and speaks each step, and the photo localization worker (SIFT, PnP RANSAC). His dashboard shows Vision, the 3D digital twin in which a CLOiD model replays the robot-FSM steps, and the Agent Trace. He integrated the user FSM into the server, moved the history and FSM versions to Neo4j, and wrote most of the automated and replay tests. \\
+\addlinespace
+Software Developer (Decision Model), AI Researcher & Seokjun Park & Seokjun Park designed the user FSM and the nightly self-reflection that revises it, and surveyed the related literature. He reproduced routine learning on four days of home video, tested statistical adoption rules for learned habits on synthetic and real records, and studied context such as weekday, time, and appliance signals. He defined the keyword form of the scene graph and the decision text, and wrote the daytime trigger-picker and nightly-reflection prompts with the day-replay harness. He ran the experiments behind the design on AWS (the single-photo VLM comparison, judge model size with Qwen3.5-27B, 35B-A3B, 9B, and 4B, photo model size, the photo and judge interval on one GPU, and detectors versus a VLM for keywords), and built the detector and keyword-rule pipeline (YOLOE-26, RTMW, Gaze-LLE) that the keyword service runs. \\
+\addlinespace
+User, Infrastructure and Device Engineer & Jihun Shin & As the representative user, Jihun Shin provided household scenarios and the demonstration videos and gave usability feedback on the phone guidance. He provisioned the cloud GPU inference infrastructure on AWS. He designed an early observation server that filters phone frames, attaches appliance state, and keeps a history, and built its privacy prototype: per-photo AES-256-GCM encryption, six-digit pairing, mutual TLS with pinned certificates, and a monitor that stops transfer when an image leaks. He found that the demonstration TV could not be controlled through ThinQ or Matter and built the infrared relay: an Arduino-compatible IR transmitter and receiver on a relay laptop that switches the TV, with the power state confirmed over the TV's Wi-Fi port and 22 simulated test cases. He also tested trigger judgment and reflection with a lightweight local model and compared free-text and ontology scene descriptions with Qwen3.5-27B and 9B (Table~\ref{tab:onto}). \\
+\addlinespace
+Customer, AI Researcher, Documentation & Junhyeong Kim & As the customer, Junhyeong Kim reviewed the problem, scope, priorities, and acceptance criteria. He surveyed open models on Hugging Face and the options for training a model of our own, and evaluated a POMDP decision model that infers the user's needs from video observations. He produced scenario test videos, converted them into timestamped model inputs, and explored producing the same inputs without storing video. He wrote a whole-day FSM scenario and a 14-day virtual-resident record that tested how nightly reflection revises the FSM before any model call. He built and maintained the project blog, which presents the paper, the demonstration video, the slides, and the architecture. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{The Four Ideas of NOONCHI}
+\label{tab:ideas}
+\begin{tabularx}{\columnwidth}{@{}l Y@{}}
+\toprule
+Idea & What it means \\
+\midrule
+Home-robot ontology & The perception rules, the FSM, and the agent share one vocabulary, so they connect without translation and every decision leaves its evidence. \\
+User FSM & The FSM models the state of the person who lives in the home, not the robot or the objects; the robot's actions follow from it. \\
+Proactive decision & The agent reads the scene graph and decides when and how to help before being asked. \\
+Self-reflection & Every night the agent reviews help that went wrong and fixes the conditions and timers of the user FSM. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Introduction}
+\subsection{Motivation}
+The resident has left the dining table and the cup is still there. Can the robot clear it now? If it clears the cup right away, it may take a cup the resident meant to use again. If it asks every time, the resident has to answer whenever anything is tidied. The robot has to know what it can check for itself and when it should ask.
+
+NOONCHI builds the decision layer of CLOiD for this situation on four ideas (Table~\ref{tab:ideas}).
+
+\textit{Cup example.} While the resident drinks at the table, the user finite-state machine (FSM) is in the drinking state. The agent prepares a clearing plan in the background once it knows where the cup was placed. When the resident leaves the table, the system starts a timer. If the resident returns before the timer expires, the countdown stops and clearing does not begin. If the timer expires while the cup is still on the table, the system starts the clearing task. It can also start earlier if the TV is on and the system confirms that the resident is watching from the sofa. If the resident sits back down at the table or picks up the same cup during execution, the system cancels the remaining steps. The nightly review uses the day's recorded events and outcomes to revise the user FSM.
+
+\subsection{Problem Statement and Client Needs}
+The project answers one question: when should a home robot help first, and what should it check for itself before acting? The client needs four capabilities:
+\begin{itemize}
+\item \textbf{Structured observations.} One vocabulary for people, objects, furniture, and appliances, their attributes, and the relations between them, so every observation can be checked and traced.
+\item \textbf{Tracking the resident's state.} Changes in the scene become triggers that update the model of the resident's activity.
+\item \textbf{Timing of help.} The system prepares a plan in advance, starts the task when the applicable conditions are met, and stops the remaining steps if the situation changes during execution.
+\item \textbf{Learning from mistakes.} The system reviews daytime events and outcomes to revise the conditions and timers used the next day.
+\end{itemize}
+
+\subsection{Related Software and Research}
+Proactive assistance requires recognizing what is happening in the home and deciding when to help. Table~\ref{tab:related} compares two studies that address these questions. The software components in use are listed in Section~\ref{sec:software}.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Related Work: Method, Limitation, and What NOONCHI Does}
+\label{tab:related}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm} Y Y Y@{}}
+\toprule
+Work & Method & Limitation & What NOONCHI does \\
+\midrule
+Action Genome (Ji et al.~\cite{actiongenome}, Stanford University, CVPR 2020) & Represents actions in video as changes in person--object relationships over time, learned from 230K hand-labeled frames. & Outputs an action label, not when a robot should help; a new home needs new labels. & Builds the scene graph with pretrained detectors and ontology rules, and uses its changes to move a user FSM that decides when to help. \\
+\addlinespace
+SLaTe-PRO (Patel et al.~\cite{slatepro}, Georgia Institute of Technology, CoRL 2023) & Predicts which objects a user will need in the next 30 minutes from object locations and activity history, sets them out, and asks when uncertain. & When the routine deviates, for example when a meal runs late, it can tidy objects still in use. & Tracks the current activity, acts only on an allowed transition after a timer, and cancels when the resident returns to the cup. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Requirements}
+\subsection{Observation}
+This group turns phone camera frames into ontology facts that the later stages read.
+\req{OBS-01}{The system shall receive camera frames with capture time, augmented reality (AR) pose, and projection from the phone, and run YOLOE-26 (objects with tracking), RTMW (whole-body keypoints), and Gaze-LLE (gaze target) on the GPU server every 0.2\,s.}
+\req{OBS-02}{The system shall place each detection in the 3D twin from the camera pose and derive keywords with deterministic rules, using only the words of the home-robot ontology $O=(C,R)$: classes (person, object, furniture and appliance), attributes, and relations (contact, spatial, posture, gaze).}
+\req{OBS-03}{A keyword shall become an event only after it holds in two consecutive photos, and every keyword shall be checked against the ontology before it reaches World State.}
+
+\subsection{World State}
+This group keeps the current scene in one place, so that decisions and checks read the same evidence.
+\req{WS-01}{The system shall hold the current scene-graph instances (for example person1, cup1, sofa1) with their attributes, relations, and the time each was last confirmed, with the digital twin as the common spatial reference. A relation is added only after two agreeing observations; what is out of view is not evidence.}
+\req{WS-02}{The system shall record appliance states from appliance signals (Matter, LG ThinQ) separately from the camera and send device commands to supported appliances.}
+\req{WS-03}{The system shall write the decision text: the start and end lines of about the last 10\,s and all lines still ongoing, one line per ontology element, with every start or end line not present in the previous decision marked as new.}
+
+\subsection{User FSM Decision}
+This group finds the change in the resident's state and decides whether a robot task may start.
+\req{FSM-01}{The system shall store the user FSM as states named after activities (\textit{activity} ongoing and \textit{activity} done, from a list of six activities) plus an initial idle state; each arrow carries one or more triggers, an optional guard, an optional robot task, and a destination; an ongoing state may carry a timer. Every FSM version is stored in Neo4j.}
+\req{FSM-02}{Every 2\,s, a language model shall read the decision text and name the current state and the trigger, with its evidence. A trigger is a change of one ontology element (a relation starts or ends, or an attribute changes), a speech trigger, or an appliance trigger. The system shall accept a camera trigger only when its evidence matches the trigger definition and a new line of the decision text.}
+\req{FSM-03}{Deterministic code, not the model, shall move the user FSM: only arrows leaving the current state may fire; Start\_Timer, Stop\_Timer, and Timeout control the timer; leaving a state stops its timer; and a task is released only when the fired arrow carries it.}
+
+\subsection{Execution}
+This group carries out the released task and stops it when the situation changes; cup clearing is the demonstration scenario.
+\req{EXE-01}{When the user FSM enters a state with a cup-clearing arrow, the system shall prepare the plan in the background once the cup's placement is known, and send clearing instructions only when the task is released.}
+\req{EXE-02}{If the resident sits back down at the dining table before the timer expires, the system shall stop the countdown without starting the clearing task.}
+\req{EXE-03}{When a task is released, the system shall recheck its preconditions and run the robot-FSM steps (move, pick, move, place) as phone instructions issued one step at a time, tracking each step as pending, active, done, failed, or skipped.}
+\req{EXE-04}{The system shall cancel the remaining steps when the resident picks up the cup being cleared or sits down on the chair again.}
+\req{EXE-05}{The system shall send an appliance command (for example, turning off the TV) only when the user FSM has issued that request.}
+\req{EXE-06}{The system shall record triggers, decisions, plans, steps, and results and show them in the Agent Trace.}
+
+\subsection{Nightly Self-Reflection}
+This group revises the user FSM from the day's record.
+\req{REF-01}{Once a night, the system shall give a language model the day's record (the triggers named every 2\,s, appliance triggers, and what the FSM code did) and today's user FSM, and receive tomorrow's user FSM. On the first day it starts from an empty FSM.}
+\req{REF-02}{The system shall check the new FSM against the rules in code: no word or combination outside the ontology lists and one arrow per signal. Violations are recorded; if the answer is not an FSM or the call fails, the previous version is kept.}
+
+\subsection{Screens}
+This group covers what people see and touch: the Android app, the phone page, and the dashboard.
+\req{UI-01}{The Android app shall pair with the server through the dashboard QR code and manage reference photos, appliance registration, and observation positions.}
+\req{UI-02}{The phone page shall send WebXR camera frames and pose, give step instructions by voice and on screen, and accept the resident's responses.}
+\req{UI-03}{The dashboard shall show Vision (what the robot sees), the Digital Twin (where the resident, objects, and appliances are), and the Agent Trace (observations, decisions, and execution steps).}
+
+\subsection{Camera Frame Handling}
+This group limits where images of the resident and the home can go.
+\req{PRV-01}{The system shall keep analyzed frames in memory only and write them to disk only when test-data collection is explicitly enabled.}
+\req{PRV-02}{The system shall send camera frames only to the perception models on the GPU server inside the private network, and give the decision and reflection models text only.}
+\req{PRV-03}{The server's dashboard and phone listeners shall listen on the loopback interface and accept remote devices only through private-network HTTPS (Tailscale).}
+
+\section{Development Environment}
+\subsection{Choice of Software Development Platform}
+\textit{Platform.} NOONCHI is a web and Android system with a Linux GPU server as its deployment target. Development runs mainly on Windows (Windows 11 on the integration computer); one member uses an M1 MacBook Air. Table~\ref{tab:platform} gives each choice and its reason.
+
+\textit{Language.} TypeScript is used for the server, the dashboard, and the Android app. The pure types in \code{src/contract/} define the shapes of states, events, and commands and are imported by the dashboard (\code{ui/}) without conversion, so the compiler checks a change to a message shape in both the server and the dashboard. Python~3.11 runs two services because their libraries are Python packages: the keyword service (\code{perception/}), with YOLOE-26, RTMW, and Gaze-LLE on PyTorch and ONNX Runtime, and the localization worker, which matches phone photos to the home's reference photos with OpenCV (SIFT features, PnP RANSAC). Kotlin implements the Expo module that opens the Chrome Trusted Web Activity (TWA), because the Android browser library is a native Android API.
+
+\textit{Cost estimation.} Table~\ref{tab:cost} gives the cost of the build. Devices are the team's existing computers and phone; the hardware purchase limit is 100,000\,KRW, and the only recorded purchase is an IR transmitter kit for appliance control (10,850\,KRW excluding VAT). All libraries are open source. Measured costs are from recorded runs; AWS costs are server hours multiplied by the on-demand price checked on 2026-12-04.
+
+\textit{Development environment.} Table~\ref{tab:env} lists the integration computer and the dependency versions declared in the repository (package.json ranges and pinned image tags). Seokjun Park develops on a Windows laptop, Junhyeong Kim on a Windows PC, and Jihun Shin on an M1 MacBook Air with 8\,GB of memory.
+
+\textit{Commercial cloud use.} An AWS EC2 g6e.2xlarge with one NVIDIA L40S (48\,GB) in the Seoul region runs the perception models and the decision LLM, and it ran the experiments of Section~\ref{sec:results} (Table~\ref{tab:experiments}) from 2026-12-03 to 2026-12-09. In development, the OpenAI API serves the decision LLM, and OpenRouter served the same Qwen3.5 models for scoring. Tailscale connects the phone, the dashboard PC, and the server, and GitHub hosts the repositories.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Platform Choices and Reasons}
+\label{tab:platform}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm} p{5.0cm} Y p{2.2cm}@{}}
+\toprule
+Part & Choice & Reason & Status \\
+\midrule
+Robot camera & Android phone: Expo (React Native) app and a Chrome TWA running a WebXR page & No physical robot is available. Chrome WebXR supplies camera frames and AR pose; the native app handles pairing and home settings. & Built \\
+Robot body & A person who follows the phone's step instructions & Movement and grasping are outside the decision layer. & Built \\
+NOONCHI Core & Node.js 22.15 and TypeScript 7 (tsx, ws, zod) & One process handles phone, appliance, and dashboard events; typed contracts are shared with the UI. & Built \\
+Transport and stores & Redis Streams between modules (in-process bus when \code{REDIS\_URL} is unset); Neo4j for user FSM versions, learning records, and history & Both buses implement the same contract; Neo4j keeps FSM versions and the history as one graph for nightly reflection. & Built \\
+Perception & YOLOE-26l-seg with tracking, RTMW, and Gaze-LLE in the keyword service (Python) on the L40S & YOLOE-26 detects the ontology's object classes by name, including ones outside the COCO set; hand, mouth, and gaze points give holding, mouth contact, and looking without a VLM; the three models process a photo in 83--142\,ms beside the decision LLM. & Built \\
+Decision LLM & Qwen3.5-35B-A3B (FP8) on vLLM, temperature 0, thinking off. Development default: \code{INFERENCE\_MODE=openai} (gpt-5.4-mini) & Both modes run the same code path; only the endpoint and model name differ. The Compose GPU profile starts the vLLM service and the keyword service on one L40S. & Built \\
+Dashboard & React 19, Vite, three.js r187 & Shows Vision, Digital Twin, and Agent Trace on one screen. & Built \\
+GPU server & AWS EC2 g6e.2xlarge (8 vCPU, 64\,GiB, NVIDIA L40S 48\,GB), Seoul region, Docker Compose & The model services, records, and images stay inside the private network; only appliance cloud control leaves it. & Runs the keyword service and the decision LLM \\
+Network & Tailscale private network, \code{tailscale serve} HTTPS & Only devices in the private network reach the server, which protects images of the resident and the home. & Built \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Cost Estimation (USD Unless Stated)}
+\label{tab:cost}
+\begin{tabularx}{\columnwidth}{@{}Y p{1.75cm} p{1.75cm}@{}}
+\toprule
+Item & Cost & Basis \\
+\midrule
+Computers, Android phone & 0 (existing) & Used \\
+IR kit: Arduino-compatible board, IR modules, jumper wires, shipping & 10,850\,KRW, excl.\ VAT & Purchased \\
+Libraries, Tailscale Personal, GitHub & 0 & Used \\
+OpenAI planning, gpt-5.4-mini & 0.003 per plan & Measured \\
+AWS EC2 g6e.2xlarge, Seoul, \$2.75652/h: perception models and decision LLM & 27.57 per 10-hour demonstration & Estimated \\
+AWS EBS gp3, 200\,GB, \$0.0912/GB-month & 18.24 per month & Estimated \\
+Experiments on g6e.2xlarge, 2026-12-03: judge models & 12.4 (4.5\,h) & Server hours $\times$ price \\
+Experiments on g6e.2xlarge, 2026-12-04: photo model, interval and judge window & 30.0 (10.9\,h) & Server hours $\times$ price \\
+Experiments on g6e.2xlarge, 2026-12-09: perception and judge on one GPU & 14.7 (5.33\,h) & Server hours $\times$ price \\
+OpenRouter, scoring of the interval experiment & 8.88 & Measured \\
+\midrule
+Total for experiments & about 66 (20.7 GPU hours) & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Development Computer and Software Versions}
+\label{tab:env}
+\begin{tabularx}{\columnwidth}{@{}p{1.75cm} Y@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textit{Development computer of Jeong-O Heo}} \\
+\midrule
+Model & Lenovo IdeaPad Slim 5 Light 14ABR8 (82XS) \\
+CPU & AMD Ryzen 7 7730U, 8 cores, 16 threads, 2.0\,GHz base \\
+Memory, GPU & 16\,GB; AMD Radeon integrated graphics, 2\,GB \\
+Storage & 512\,GB NVMe SSD; 1\,TB external HDD \\
+OS & Windows 11 Home 64-bit, 10.0.26300 \\
+Tools & Node.js 22.15.0, npm 10.9.2, Git 2.56.1, Python 3.11.15, Docker 29.7.2 \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Declared versions}} \\
+\midrule
+Server & Node.js 22.15.0 (engines 22.15 $<$23), TypeScript \^{}7.0.2, tsx \^{}4.23.15, ws \^{}8.22.0, zod \^{}4.6.5 \\
+Inference & openai \^{}7.32.0, @anthropic-ai/sdk \^{}0.133.0, onnxruntime-node \^{}1.31.1, sharp \^{}0.35.5, vLLM image vllm/vllm-openai:v0.17.0 \\
+Keyword service & Python 3.11, ultralytics 8.4.227, torch 2.11.0 (CUDA 12.8), rtmlib 0.0.16 \\
+Stores & neo4j-driver \^{}6.3.2, Neo4j image neo4j:5.26-community, redis client 6.3.1 \\
+Devices and tools & @matter/main (matter.js) \^{}0.17.9, @modelcontextprotocol/sdk \^{}1.32.1 \\
+Dashboard & React \^{}19.3.1, three.js 0.187.0, Vite, Tailwind CSS \\
+Android app & Expo \textasciitilde{}58.0.26, React Native 0.88.1, JDK 21, arm64-v8a \\
+Tests & Vitest \^{}5.0.3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Software in Use}\label{sec:software}
+Table~\ref{tab:software} lists the existing software, models, and standards NOONCHI uses.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Existing Software, Models, and Standards in Use}
+\label{tab:software}
+\begin{tabularx}{\columnwidth}{@{}p{2.6cm} Y@{}}
+\toprule
+Software & Use in NOONCHI \\
+\midrule
+YOLO26~\cite{yolo26}, YOLOE~\cite{yoloe} & Open-vocabulary object detection and tracking (YOLOE-26l-seg) in the keyword service \\
+RTMW~\cite{rtmw}, ONNX Runtime~\cite{onnx} & Whole-body keypoints on the GPU \\
+Gaze-LLE~\cite{gazelle} & Gaze target of the resident \\
+Qwen3.5~\cite{qwen35} & Decision and reflection LLM: Qwen3.5-35B-A3B (FP8) \\
+vLLM~\cite{vllm} & OpenAI-compatible model server, vllm/vllm-openai:v0.17.0 \\
+PAM~\cite{pam} & Daytime and nightly prompts, translated and modified (CC BY 4.0) \\
+WebXR Device API~\cite{webxr}, Raw Camera Access~\cite{rawcamera}, ARCore & Phone pose and camera images in Chrome \\
+Matter 1.4~\cite{matter}, LG ThinQ Connect~\cite{thinq} & Appliance state and control through matter.js and the ThinQ API \\
+OpenAI API~\cite{openai} & Decision LLM in development \\
+Redis, Neo4j~\cite{neo4j} & Message bus; FSM versions, learning records, and history \\
+three.js~\cite{threejs}, Tailscale~\cite{tailscale} & 3D twin rendering; private network \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Task Distribution}
+Table~\ref{tab:tasks} gives each member's responsibility.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Task Distribution}
+\label{tab:tasks}
+\begin{tabularx}{\columnwidth}{@{}p{1.75cm} Y@{}}
+\toprule
+Member & Responsibility \\
+\midrule
+Jeong-O Heo & System integration and agent runtime: designed the message bus and World State, integrated the user FSM into the NOONCHI Core server, and built the dashboard with the 3D digital twin and the Android client. \\
+Seokjun Park & User FSM and self-reflection design: designed the user FSM and the nightly self-reflection that revises it, surveyed the related literature, and conducted the experiments that shaped the design. \\
+Junhyeong Kim & Model research and test scenarios: surveyed open models and training options, converted household video scenarios into timestamped model inputs, and wrote a 14-day virtual-resident record to test nightly reflection before model calls. \\
+Jihun Shin & Devices and infrastructure: provisioned the cloud GPU inference infrastructure on AWS, built the infrared relay for appliance control, and ran the free-text versus ontology comparison (Table~\ref{tab:onto}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Specifications}
+Subsections A--G implement the requirement groups of Section~II in the same order. Names in capitals are environment settings or code constants.
+
+\subsection{Observation (OBS-01--03)}
+Every 100\,ms (\code{ENGINE\_FRAME\_MS}) the phone sends an engine frame over the WebSocket \code{/phone/events}: a JPEG, its capture time, the AR pose, and the projection matrix. Every 0.2\,s the keyword service (\code{perception/}) runs three models on the latest frame on the L40S: YOLOE-26 finds and tracks objects of the ontology classes, RTMW returns 133 whole-body keypoints, and Gaze-LLE returns the gaze target, with the head box taken from the face keypoints. Each object is placed on the twin's furniture by casting a ray from the camera pose through the detection, and rules turn the results into keywords of the form \{subject\}\{relation\}\{object\}: fingertips on an object's outline mean holding, a drink's outline at the mouth means mouth\_on, hips at seat height (0.35--0.65\,m) mean sitting\_on, and a gaze target on an object means looking\_at. A keyword starts after two consecutive photos (0.4\,s) and ends after one photo for looking\_at and two for the others, so a single missed detection does not end it. Table~\ref{tab:ontology} gives the ontology; the example below shows the decision text these keywords become.
+
+{\footnotesize\begin{verbatim}
+00:00:21 start {person}{holding}{cup_1}
+00:00:22 start {person}{mouth_on}{cup_1}
+[ongoing] {person}{sitting_on}{chair}
+          since 00:00:17 (7s)
+\end{verbatim}}
+
+Short keywords from a fixed vocabulary keep the decision text small, leave no room for made-up objects, and feed World State and FSM conditions directly. Their relation names match \code{src/world/vocab.ts}, which the server uses for World State facets, screen labels, and the decision text.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Home-Robot Ontology $O=(C,R)$}
+\label{tab:ontology}
+\begin{tabularx}{\columnwidth}{@{}p{3.0cm} Y@{}}
+\toprule
+Class or relation & Attributes or values \\
+\midrule
+Person & location: \{living room, kitchen, \ldots, not visible\} \\
+Object (cup, bottle, bowl, book, \ldots) & location; contents: \{empty, filled, not visible\} \\
+Furniture, appliance (chair, sofa, bed, sink, TV, \ldots) & location; visual state: \{on, off, not visible\}; signal state: \{on, off, unknown\} \\
+contact (person $\rightarrow$ object) & holding, mouth on, carrying \\
+spatial (object $\rightarrow$ furniture) & placed on, inside \\
+posture (person $\rightarrow$ furniture) & sitting on, lying on, standing at \\
+gaze (person $\rightarrow$ object) & looking at \\
+motion (object) & moving up, moving down \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{World State (WS-01--03)}
+World State is the server's single record of the current scene. For each photo, the keywords \{subject\}\{relation\}\{object\} form one scene graph $G_t=(V_t,E_t)$, one keyword per edge; World State keeps how these edges start and end over time. Each person, object, and appliance in $V_t$ holds facets with a value and the time it was last confirmed, plus a position in twin floor coordinates. An edge starts after two consecutive photos and ends once it stops appearing; what is out of view is not evidence. Appliance signals from Matter and ThinQ update appliance entries separately from the camera, and commands go through the device adapters (matter.js, ThinQ, and an IR bridge). The IR bridge serves a TV without network control: an Arduino-compatible IR transmitter on a relay laptop sends the remote's power codes, and the TV's Wi-Fi port confirms whether the power state changed.
+
+For the decision (WS-03), KeywordGraph (\code{src/brain/keyword/text.ts}) writes the decision text every 2\,s: the start and end lines of about the last 10\,s with their times, then the ongoing lines with how long each has lasted, plus room and appliance lines from World State and the device hub. Start and end lines that were not in the previous decision text are marked ``(new)'', so the same change is never counted twice even when it is reported a few seconds late.
+
+\subsection{User FSM Decision (FSM-01--03)}
+The user FSM (\code{src/brain/userfsm/fsm.ts}) is a list of states; each state has an ID, an optional timer in seconds (ongoing states only), and arrows \{on[], when?[], action?, to\}. An arrow fires when any of its triggers arrives and all of its guard triggers currently hold. The six activities are drinking, eating, watching TV, using a laptop, reading, and resting, each recognizable from keywords. The robot tasks come from a fixed list of nine (for example clear cup, turn on the air conditioner, turn off the TV, and ask the user). Fig.~\ref{fig:fsm} shows the cup and TV part of a user FSM.
+
+\textit{Trigger perception (FSM-02).} TriggerPicker (\code{src/brain/userfsm/pick.ts}) sends the decision text and the FSM to the decision LLM at temperature 0 with thinking off and a 10\,s timeout, and receives the current state and the triggers in time order, each with the ``(new)'' line it copied as evidence. Gaze keywords add triggers for starting and stopping watching TV, reading, and using a laptop. A trigger is the change of one ontology element: a relation starting or ending, or an attribute value changing (for example, person.location $\rightarrow$ not visible is evidence for ``person disappeared''). The code rejects a trigger whose evidence does not match its definition or no new line, and, as a safety net, emits the trigger itself when a new line matches a definition exactly. Appliance triggers (TV on, TV off) come directly from the device hub, and speech triggers from the phone. The prompts contain no task names or habits, so the model cannot be given the answer. For example, one judgment on the L40S read a 2,917-token prompt whose new line was \code{(new) 00:00:23 start \{person\}\{mouth\_on\}\{cup\_2\}} and answered in 805\,ms with 46 tokens:
+
+{\footnotesize\begin{verbatim}
+{"triggers": [{"trigger": "drinking started",
+  "line": "(new) 00:00:23 start
+           {person}{mouth_on}{cup_2}"}],
+ "look": null}
+\end{verbatim}}
+
+\textit{FSM runner (FSM-03).} UserFsmRunner (\code{src/brain/userfsm/run.ts}) calls no model. It measures time by the capture time of the photo attached to each trigger and processes appliance triggers in time order with camera results. From idle, only an activity's start trigger enters its ongoing state. A timer stops whenever its state is left; when it ends, the state's Timeout arrow fires. When the model names the same state twice in a row and it differs from the FSM state, the runner waits for the trigger of the arrow to that state if one exists, and otherwise moves without a task and records the case as material for nightly reflection.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape, >=Stealth, node distance=2.4cm and 2.3cm, every state/.style={rounded rectangle, draw, minimum height=0.8cm, align=center, font=\scriptsize, inner sep=2pt}, lbl/.style={font=\tiny, align=center}]
+\node[state] (do) {drinking ongoing\\(timer 10\,s)};
+\node[state, below=of do] (dd) {drinking done};
+\node[state, right=of do] (to) {watching TV ongoing\\(timer 5\,s)};
+\node[state, below=of to] (td) {watching TV done};
+\path[->]
+ (do) edge[loop above] node[lbl, above] {person not visible / Start\_Timer\\person back / Stop\_Timer} (do)
+ (do) edge[bend right=20] node[lbl, left] {Timeout / clear(cup)\\(cup, inside, sink) starts} (dd)
+ (dd) edge[bend right=20] node[lbl, right] {(person, mouth on,\\cup) starts} (do)
+ (do) edge node[lbl, above] {TV on [sitting on sofa]\\/ clear(cup)} (to)
+ (to) edge[bend left=20] node[lbl, right] {Timeout / turn\_off(TV)\\TV off} (td)
+ (td) edge[bend left=20] node[lbl, left] {TV on\\{[sitting on sofa]}} (to);
+\end{tikzpicture}
+\caption{Cup and TV part of a user FSM. Each arrow is labeled trigger / robot task, with a guard in brackets. The self-arrows of drinking ongoing start and stop its 10\,s timer; watching TV ongoing has the same self-arrows with a 5\,s timer, not drawn. Nightly reflection revises these timers.}
+\label{fig:fsm}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{Proactive decision loop (FSM-01--03, EXE-01--04)}
+\label{alg:day}
+\footnotesize
+\begin{algorithmic}[1]
+\State on scene-graph change $G_t$ (every 2\,s)
+\For{each trigger $e$ in \Call{Triggers}{$G_t$}, in time order} \Comment{LLM, ontology words only}
+  \If{evidence of $e$ does not match its definition or a new line}
+    \State reject $e$; \textbf{continue}
+  \EndIf
+  \If{$e \notin \mathrm{Out}(\hat{s})$}
+    \State record and ignore; \textbf{continue} \Comment{only arrows leaving $\hat{s}$}
+  \EndIf
+  \State $\hat{s} \gets \mathrm{next}(\hat{s}, e)$ \Comment{user FSM and timers, code}
+  \If{$\hat{s}$ was just entered and has a clearing arrow}
+    \State $P \gets$ \Call{Plan}{cup} in the background
+  \EndIf
+  \If{$e$ carries a task, or the timer ends (Timeout)}
+    \State $P \gets P$ ? \Call{Recheck}{$P$} : \Call{Plan}{task($e$)}
+    \For{each step of $P$} \Comment{robot FSM}
+      \If{\Call{Stop}{$P$}}
+        \State cancel the rest; \textbf{break}
+      \EndIf
+      \State execute the step
+    \EndFor
+  \EndIf
+  \State log $(e, P, \mathit{result})$ \Comment{input for nightly reflection}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Execution (EXE-01--06)}
+UserFsmAct (\code{src/brain/userfsm/exec.ts}) turns a released task into a decision record that the existing planning and execution tracking carry out (Table~\ref{tab:plan}). When the FSM enters a state with a cup-clearing arrow, it prepares the plan once the cup's placement is known and sends no clearing instruction until the task is released (EXE-01). If the resident sits back down before the timer expires, Stop\_Timer stops the countdown and clearing does not start (EXE-02). When the task is released, the plan is rechecked and run step by step (EXE-03). The remaining steps are cancelled when sat down (chair) occurs or the resident starts holding the cup being cleared (EXE-04); picking up a different object, such as a bottle, does not cancel. When a timer starts, the phone shows a waiting notice. An appliance command such as turning off the TV is allowed only while the request issued by the user FSM is valid (EXE-05). Each step, decision, and result is a row in the Agent Trace and in Neo4j (EXE-06).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Clear-Cup Plan}
+\label{tab:plan}
+\begin{tabularx}{\columnwidth}{@{}p{1.9cm} Y@{}}
+\toprule
+Field & Clear cup \\
+\midrule
+Target & clear(cup) $\rightarrow$ cup1, the cup on the table the resident handled last \\
+Goal & (cup1, inside, sink) \\
+Preconditions & cup1 rests on the table; for a release from watching TV, the TV is still on and the resident is still watching from the sofa \\
+Steps (robot FSM) & move $\rightarrow$ pick $\rightarrow$ move $\rightarrow$ place \\
+Stop condition & (person, holding, cup1) starts, or sat down (chair) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Nightly Self-Reflection (REF-01, REF-02)}
+Each night the agent takes the day's record and today's user FSM and writes tomorrow's user FSM (Algorithm~\ref{alg:night}, \code{src/brain/userfsm/night.ts}). The reflection model is called once at temperature 0 with thinking on, and the prompt contains only task names, not when to perform them. Versions are stored in Neo4j, and the next decision uses the new version.
+
+\textit{Example.} During clear(cup1), (person, holding, cup1) started: the resident was still using the cup, so the task was cancelled. The revised FSM lengthens the 10\,s timer of drinking. The next day, the resident comes back within the longer timer and the cup stays.
+
+\begin{algorithm}[t]
+\caption{Nightly self-reflection (REF-01, REF-02)}
+\label{alg:night}
+\footnotesize
+\begin{algorithmic}[1]
+\Require day record $D$ (state and trigger named every 2\,s, appliance triggers), FSM actions $H$, today's FSM $m$ (empty on day 1)
+\State $T \gets \mathrm{Lines}(D) + \mathrm{Lines}(H)$ \Comment{text only, changed lines only}
+\State $m' \gets$ \Call{Reflect}{$T, m$} \Comment{one call, temperature 0, thinking on}
+\State \Comment{lists what the resident did alone and how the robot could have helped, then revises triggers, guards, or timers}
+\If{the call fails or $m'$ is not an FSM}
+  \State keep $m$; \Return
+\EndIf
+\State $\mathit{errors} \gets$ \Call{CheckFsm}{$m'$} \Comment{ontology words only, one arrow per signal}
+\State save $m'$ and $\mathit{errors}$ as the next version \Comment{Neo4j}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Screens (UI-01--03)}
+\begin{enumerate}
+\item The dashboard shows a QR code. The Android app scans the HTTPS \code{/mobile/} URL and verifies \code{GET /api/setup} on that origin.
+\item The native screens register the address and floor plan, preview the twin, capture reference photos, pair ThinQ appliances, and set the starting pose and observation positions.
+\item ``Turn on CLOiD'' opens \code{/phone/} in a Trusted Web Activity. The page starts immersive WebXR and sends frames, pose, projection, and step replies, receives the current command, draws a direction arrow, and speaks the instruction in Korean.
+\item The dashboard receives events over the WebSocket \code{/events} and shows Vision, the Digital Twin, and the Agent Trace on one screen; in the twin, a CLOiD model follows the robot-FSM steps (Fig.~\ref{fig:uc}).
+\end{enumerate}
+
+\subsection{Camera Frame Handling (PRV-01--03)}
+\begin{enumerate}
+\item Analyzed frames stay in an in-memory ring buffer. With \code{DATASET\_COLLECT=1}, frames are written as test data; otherwise no analyzed frame reaches the disk, which a test verifies.
+\item Camera frames go only to the perception models on the GPU server; the decision and reflection models receive text only.
+\item The server's listeners bind to 127.0.0.1; the phone and other devices reach them only through \code{tailscale serve} HTTPS inside the tailnet.
+\end{enumerate}
+
+\section{Architecture Design and Implementation}
+\subsection{Overall Architecture}
+Fig.~\ref{fig:arch} shows the system. The prototype splits the robot across an Android phone, NOONCHI Core (a Node.js service), and a GPU inference engine on an AWS EC2 g6e.2xlarge with one NVIDIA L40S (48\,GB). The phone sends camera frames and AR pose to NOONCHI Core over a Tailscale private network. On the GPU, YOLOE-26 detects and tracks people and objects, RTMW estimates whole-body keypoints, and Gaze-LLE estimates where the resident is looking; together they return objects, pose, and gaze for each frame.
+
+Inside NOONCHI Core, drawn as one Node.js box, three modules work in order. The Sensing Module turns the detections into ontology keywords with deterministic rules and updates World State. The Decision Agent sends the recent keyword lines to Qwen3.5-35B-A3B (FP8), receives the named trigger, and moves the user FSM and its timers in code; at night it sends the day's record to the language model to write the next day's user FSM. The Execution Module turns a released task into robot-FSM steps for the phone and into device commands that Device Control sends to home appliances. Redis Streams carries events between the modules, World State holds the current scene, and Neo4j stores the user FSM versions, the learning records, and the history; the ontology and the robot FSM are defined in code. Images reach only the perception models; the language model receives keywords only.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig/arch.png}
+\caption{NOONCHI architecture. The phone sends camera frames over the Tailscale private network to NOONCHI Core; on the GPU server, YOLOE-26 returns objects, pose, and gaze, and Qwen3.5-35B-A3B names triggers from keywords; Device Control carries the commands of the Execution Module to the home appliances.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Directory Organization}
+The code is public at \url{https://github.com/noonchi-home/noonchi} under AGPL-3.0; this paper describes commit 1b40264 (2026-12-10). The YOLO26 and YOLOE-26 models are distributed by Ultralytics under AGPL-3.0. Table~\ref{tab:layout} gives the layout and the module each directory belongs to; file and line counts cover TypeScript, JavaScript, Python, and Kotlin sources, and test folders include helpers and fixtures.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Repository Layout (Commit 1b40264)}
+\label{tab:layout}
+\begin{tabularx}{\textwidth}{@{}p{4.3cm} p{4.6cm} Y p{1.6cm} p{2.0cm}@{}}
+\toprule
+Directory & File names & Contents & Module & Files / lines \\
+\midrule
+\code{src/observe/}, \code{world/}, \code{phone/}, \code{infer/}, \code{localize/} & \code{pipeline.ts}, \code{detector.ts}, \code{confirm.ts}, \code{keywords.ts}, \code{feed.ts} & Perception client, ontology, World State, WebXR gateway & Sensing & 74 / 12,483 \\
+\code{perception/} & \code{keywords.py}, \code{objects.py}, \code{body.py}, \code{motion.py}, \code{world3d.py} & Keyword service: YOLOE-26, RTMW, Gaze-LLE, and keyword rules (Python) & Sensing & 10 / 1,807 \\
+\code{localize/} & \code{calibrate.py}, \code{geometry.py}, \code{map.py} & Phone localization worker (Python, OpenCV) & Sensing & 13 / 951 \\
+\code{twin/}, \code{models/} & \code{yolo26s-seg.onnx}, \code{yolo26n-pose.onnx} & Home layouts and 3D twin; ONNX models & Sensing & -- \\
+\code{src/brain/} (except \code{history/}) & \code{keyword/text.ts}, \code{keyword/triggers.ts}, \code{userfsm/fsm.ts}, \code{pick.ts}, \code{night.ts} & Decision text, trigger picker, user FSM, nightly reflection, decision node & Decision Agent & 30 / 4,105 \\
+\code{src/act/}, \code{agent/}, \code{devices/}, \code{goal/}, \code{manage/}, \code{machines/} & \code{userfsm/exec.ts}, \code{act/check.ts}, \code{act/hub.ts}, \code{devices/devices.ts} & Checks, planner, goals, manager, execution tracking, appliance adapters & Execution & 105 / 16,303 \\
+\code{src/bus/}, \code{record/}, \code{store/}, \code{brain/history/}, \code{contract/}, \code{server/}, \code{shared/}, \code{layout/}, \code{design/} & \code{bus/bus.ts}, \code{bus/memory.ts}, \code{record/replay.ts}, \code{store/graph.ts}, \code{server/app.ts} & Bus and topics, recorder, Neo4j store, history, shared types, HTTP and WebSocket server, home layouts & Infrastructure & 180 / 18,277 \\
+\code{ui/src/} & \code{dashboard/Dashboard.tsx}, \code{phone/PhoneApp.tsx}, \code{setup/SetupApp.tsx} & Dashboard, mobile portal, setup, and WebXR pages & Screens & 259 / 28,772 \\
+\code{apps/android/} & \code{App.tsx}, \code{ConnectedHome.tsx}, \code{ConnectedRemotes.tsx} & Native Android app and Chrome TWA bridge & Screens & 45 / 4,257 \\
+\code{scripts/} & \code{fake-openai.ts} & Video replays and demonstration setup & Tests & 77 / 13,805 \\
+\code{tests/}, \code{ui/tests/} & \code{userfsm-act.test.ts}, \code{store-graph.test.ts} & Server, runtime, and screen tests & Tests & 388 / 62,786; 143 / 23,953 \\
+\code{deploy/}, \code{docs/} & \code{compose.yaml} & Compose services (vLLM, keyword service, Neo4j, Redis), architecture, references & -- & -- \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Sensing Module}
+\textit{Purpose.} Turn phone frames and appliance signals into ontology keywords and the current scene. \textit{Location.} \code{src/phone/}, \code{src/observe/}, \code{src/world/}, and \code{perception/} (keyword service, Python). \textit{Functionality.} The phone gateway receives frames with capture time and AR pose and converts AR coordinates to twin coordinates. Each frame goes to the GPU, where YOLOE-26 detects and tracks objects, RTMW returns whole-body keypoints, and Gaze-LLE returns where the resident is looking. Each detection is placed in the 3D twin from the camera pose. Deterministic rules then derive ontology keywords (what is held, where objects rest, posture and seat, carrying, and gaze), and a start/end filter turns them into keyword events that World State confirms. \textit{Main classes.} PhoneSession, SyncAligner (phone); World, Cam (3D placement); Memory, Body, Carry, Debounce (keyword rules); Confirmer, SceneFacts (world). \textit{Taken from.} YOLOE-26 (Ultralytics), RTMW (rtmlib), Gaze-LLE, ONNX Runtime, and WebXR; the rules are the team's. \textit{Why.} Small detectors with rules process a photo in 83--142\,ms on the shared L40S and emit only ontology words, so the language model never receives an image.
+
+\subsection{Decision Agent}
+\textit{Purpose.} Decide when and how to help. \textit{Location.} \code{src/brain/keyword/}, \code{src/brain/userfsm/}, \code{src/brain/llm/}. \textit{Functionality.} Every 2\,s it writes the decision text from the keyword events of the last 10\,s, adds room and appliance lines from World State and the device hub, and asks Qwen3.5-35B-A3B to name the triggers, each with the evidence line it copied. Code checks every trigger against its definition, moves the user FSM and its timers, and releases a task only on an allowed arrow. At night it writes tomorrow's user FSM from the day's record. \textit{Main classes.} KeywordGraph (decision text), TriggerPicker (trigger perception), UserFsmRunner (FSM and timers), UserFsmJudge (decision node), ApplianceTriggers, FsmLlm (model client). \textit{Taken from.} The prompts are translated and modified from PAM~\cite{pam}; the FSM format, the runner, and the checks are the team's. \textit{Why.} The model only names what changed and code decides the transition, so every robot action traces back to a trigger and an allowed arrow.
+
+\subsection{Execution Module}
+\textit{Purpose.} Carry out a released task safely. \textit{Location.} \code{src/brain/userfsm/exec.ts}, \code{src/act/}, \code{src/agent/}, \code{src/devices/}. \textit{Functionality.} Prepares and rechecks plans, sends phone steps one at a time, tracks their states, cancels on a stop condition, and controls appliances. \textit{Main classes.} UserFsmAct, ExecutionTracker, Planner, MatterBridge, MatterHub, IrBridge. \textit{Taken from.} matter.js and the LG ThinQ API for appliances; the infrared bridge is the team's. \textit{Why.} Rechecking before each release and cancelling on a stop condition keep a prepared plan from acting on a scene that has changed.
+
+\subsection{Infrastructure}
+\textit{Purpose.} Connect the modules and keep records. \textit{Location.} \code{src/bus/}, \code{src/record/}, \code{src/store/}, \code{src/contract/}. \textit{Functionality.} Nodes exchange typed messages over topics defined in \code{src/bus/topics.ts} through Redis Streams; Neo4j stores the user FSM versions, the learning records, and the history; recordings are kept as JSONL and replay on a virtual clock for tests. \textit{Main classes.} MemoryBus, RedisBus, BusNode, Outbox, VirtualClock (bus); Bag, ThreadWriter (record); GraphStore, Tables, Persister (store). \textit{Taken from.} The Redis client and neo4j-driver. \textit{Why.} Typed topics let each module be replayed and tested alone, and keeping FSM versions and history in one graph lets nightly reflection read a day as connected events.
+
+\subsection{Testing}
+\textit{Method.} The team tested each design decision with a separate experiment, published with its code, raw answers, scoring rules, and reports at \url{https://github.com/noonchi-home/experiment}. Videos were filmed by a team member in one home; raw videos and photos stay private, and each video is identified by its SHA-256 hash; selected frames appear in the figures. Scoring rules were written before each run, and any later change is recorded in the experiment folder. Table~\ref{tab:experiments} lists the experiments behind the current design. The repository's automated tests block real AI and ThinQ calls and answer model calls with a fake OpenAI-compatible server (\code{scripts/fake-openai.ts}), and recorded sessions are replayed on a virtual clock (\code{src/record/replay.ts}).
+
+\subsection{Results}\label{sec:results}
+\textit{Detectors instead of a VLM.} Given the same keyword definitions and the same 99 photos of the drinking video, the detector pipeline and Qwen3.5-35B-A3B reading the photos found the same number of answer keyword lines (18 of 31 each, median time error 0.4\,s), but the detectors took 0.12\,s per photo against 2.99--3.92\,s (Table~\ref{tab:experiments}). Only the detectors keep up with a sub-second photo interval, so they produce the keywords.
+
+\textit{Ontology lines instead of free text.} Describing each photo in ontology lines made the description more stable and shorter than free text (Table~\ref{tab:onto}): with Qwen3.5-27B, ontology lines were 100\% accurate and 99.3\% identical across three runs, caught 9--10 of the 12 events, and needed 99 output tokens per photo against 203. The keyword rules produce the same lines directly from detections.
+
+\textit{Judge model.} Of four Qwen3.5 judges on the L40S (Fig.~\ref{fig:judge}), 35B-A3B answered the most decision points correctly (134 of 180; 27B 132, 9B 129, 4B 128) and was the fastest (median 1.31\,s, 95th percentile 1.74\,s, against 6.22\,s and 8.07\,s for 27B). It activates about 3B parameters per token, which leaves room on the same GPU for the perception models.
+
+\textit{Perception and judgment on one GPU.} We ran the perception models and the decision LLM together on one L40S over four home videos (304.7\,s, 64 answer triggers) under 21 interval settings (Table~\ref{tab:speed}). The recorded videos carry no AR pose, so the camera pose of each video was recovered offline with VGGT~\cite{vggt} and aligned to the twin. Both fit in 41.4\,GB of GPU memory, and no judgment failed or stalled in any setting. A photo took 83\,ms while the judge was idle and 142\,ms while it was computing, and a judgment every 2\,s took a median of 0.8--0.9\,s (95th percentile 1.5--1.9\,s), inside the 2\,s interval. Each judgment was scored by giving the same text to the same model three times and taking the median. With photos every 0.2\,s and a keyword accepted after two photos, the agent named 56--57 of the 64 answer triggers within $\pm$2\,s of the answer time, with a median delay of 2.7\,s and no dropped photo; 18--19 triggers had no matching answer, and the user FSM acts on such a trigger only when it matches an arrow leaving the current state.
+
+\textit{Where errors arise.} Given the answer keywords instead, the same judge named 61--64 of the 64 triggers with no unmatched trigger in every setting, so further gains lie in the detectors and keyword rules rather than in the language model.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=5.2cm,xmin=0,xmax=9,ymin=70,ymax=76,
+  xlabel={Judge time (s): dot = median, bar end = 95\%},ylabel={Correct decision points (\%)},
+  grid=major,grid style={gray!20},label style={font=\footnotesize},tick label style={font=\footnotesize}]
+\addplot[c27,mark=*,mark size=3pt,only marks,error bars/.cd,x dir=plus,x explicit] coordinates {(6.22,73.33) +- (1.85,0)};
+\addplot[c35,mark=*,mark size=3pt,only marks,error bars/.cd,x dir=plus,x explicit] coordinates {(1.31,74.44) +- (0.43,0)};
+\addplot[c9,mark=*,mark size=3pt,only marks,error bars/.cd,x dir=plus,x explicit] coordinates {(2.44,71.67) +- (1.06,0)};
+\addplot[c4,mark=*,mark size=3pt,only marks,error bars/.cd,x dir=plus,x explicit] coordinates {(1.42,71.11) +- (0.47,0)};
+\node[font=\scriptsize,anchor=south west] at (axis cs:6.0,73.5) {27B};
+\node[font=\scriptsize,anchor=south west] at (axis cs:1.1,74.6) {35B-A3B};
+\node[font=\scriptsize,anchor=south west] at (axis cs:2.3,71.9) {9B};
+\node[font=\scriptsize,anchor=north west] at (axis cs:1.2,70.9) {4B};
+\end{axis}
+\end{tikzpicture}
+\caption{Judge models on one L40S: speed against accuracy over 180 decision points (Qwen3.5 family). Qwen3.5-35B-A3B is the most accurate and the fastest.}
+\label{fig:judge}
+\end{figure}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Experiments Behind the Current Design (noonchi-home/experiment, Commit 1ba5f8a)}
+\label{tab:experiments}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm} p{0.95cm} p{4.0cm} Y p{1.55cm}@{}}
+\toprule
+Experiment (folder) & Date & Setup & Result & Requirement \\
+\midrule
+Detectors versus a VLM for keywords (\path{seokjun/2026-12-08_photo-judge-interval-aws}) & 12-09 & Drinking video, 99 photos every 0.5\,s, the same 10 keyword definitions; YOLOE-26, RTMW, and Gaze-LLE with rules against Qwen3.5-35B-A3B reading the photos & 18 of 31 answer keyword lines each, median time error 0.4\,s; 0.12\,s against 2.99--3.92\,s per photo. Keywords are produced by the detectors. & OBS-01, OBS-02 \\
+\addlinespace
+Free text versus ontology (\path{jihoon/2026-12-03_ontology-vs-freetext-27b-9b}) & 12-03 & One 49\,s video, 12 events; each photo described in free text or in ontology lines by Qwen3.5-27B and 9B; three runs & With 27B, ontology lines were 100\% accurate, 99.3\% identical across runs, and caught 9--10 of 12 events in every run, against 98.4\%, 97.3\%, and 6.7 events for free text; 99 output tokens per photo against 203. & OBS-02, WS-03 \\
+\addlinespace
+Judge model (\path{seokjun/2026-12-03_judge-model-size-aws}) & 12-03 & AWS g6e.2xlarge, L40S, vLLM 0.17.0; Qwen3.5-27B and 35B-A3B (FP8), 9B and 4B (BF16); 180 decision points from five videos; three runs per model & Correct of 180: 35B-A3B 134, 27B 132, 9B 129, 4B 128. Median judge time 1.31\,s (95\%: 1.74\,s) for 35B-A3B against 6.22\,s (8.07\,s) for 27B. 35B-A3B selected. & FSM-02 \\
+\addlinespace
+Perception and judge on one GPU (\path{seokjun/2026-12-08_photo-judge-interval-aws}) & 12-08 to 12-09 & One L40S running the perception models and Qwen3.5-35B-A3B together; four videos (304.7\,s, 64 answer triggers); photos every 0.1--1\,s under four judge schedules (21 settings); a keyword accepted after two photos & 41.4\,GB of GPU memory, no failed judgment. 83\,ms per photo (142\,ms while judging); a judgment every 2\,s took a median of 0.8--0.9\,s. With photos every 0.2\,s: 56--57 of 64 triggers within $\pm$2\,s, median delay 2.7\,s. & OBS-01--03, FSM-02, WS-03 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Free Text Versus Ontology Lines (\protect\code{jihoon/2026-12-03\_ontology-vs-freetext-27b-9b}): One 49\,s Video, 12 Events, Three Runs per Setting. Free-Text Descriptions Are Converted to Slots by One More 9B Call, Counted in the Tokens.}
+\label{tab:onto}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Metric & 27B onto. & 27B text & 9B onto. & 9B text \\
+\midrule
+Description accuracy & 100\,\% & 98.4\,\% & 92.7\,\% & 96.0\,\% \\
+Identical in all three runs & 99.3\,\% & 97.3\,\% & 78.5\,\% & 88.6\,\% \\
+Events caught (of 12, mean)$^{*}$ & 10 & 6.7 & 7 & 7 \\
+Wrong picks (mean) & 2 & 1.3 & 5.7 & 2.3 \\
+Output tokens per photo & 99 & 203 & 114 & 200 \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize $^{*}$27B onto.: 9 when one pick is counted as one event.}
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Perception and Judge on One L40S. Ranges Are over the Four Photo Intervals (0.1--1\,s); Dropped Photos Are for the 0.1\,s Interval (0.0--0.7\,\% at 0.2\,s and Above).}
+\label{tab:speed}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & Photo & Dropped & Judge & Judge \\
+ & (median) & at 0.1\,s & (median) & (95\,\%) \\
+\midrule
+Perception alone (0.1\,s) & 80.9\,ms & 0.8\,\% & -- & -- \\
+Judge alone, back to back & -- & -- & 0.6\,s & 1.3\,s \\
+Judge alone, every 2\,s & -- & -- & 0.9\,s & 1.4\,s \\
+\midrule
+Together, back to back & 138--142\,ms & 24.3\,\% & 0.6--0.8\,s & 1.3--1.7\,s \\
+Together, on a new line & 84--91\,ms & 15.8\,\% & 0.6--0.9\,s & 1.1--1.8\,s \\
+Together, every 2\,s & 84--92\,ms & 11.4\,\% & 0.8--0.9\,s & 1.5--1.9\,s \\
+Together, every 2.5\,s & 82--87\,ms & 9.3\,\% & 0.9--1.0\,s & 1.5--2.0\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Use Cases}
+Each use case lists the requirements it satisfies. The phone stands in for CLOiD's camera, and the person holding it for the robot's arm and wheels.
+
+\subsection{UC-01: Clear the Cup When the Resident Moves on to the TV}
+Requirements: OBS-01--03, WS-01--03, FSM-01--03, EXE-01, EXE-03, EXE-06, UI-02, UI-03 (Fig.~\ref{fig:uc}).
+\begin{enumerate}
+\item The resident drinks at the table; the FSM is in drinking ongoing, and the clearing plan is prepared once the cup's placement is known.
+\item The resident leaves; ``person not visible'' starts the 10\,s timer and the phone shows a waiting notice.
+\item The resident sits on the sofa and the TV turns on; the arrow TV on [sitting on sofa] / clear(cup) fires at once.
+\item The plan is rechecked; the phone gives the steps: go to the table, pick up the cup, go to the sink, put it in the sink.
+\item The goal (cup1, inside, sink) is reached and the result appears in the Agent Trace.
+\end{enumerate}
+
+\subsection{UC-02: The Resident Comes Back}
+Requirements: FSM-03, EXE-02, EXE-04, EXE-06 (Fig.~\ref{fig:uc}).
+\begin{enumerate}
+\item As in UC-01, the resident leaves and the timer starts.
+\item The resident sits back down at the table within 10\,s; Stop\_Timer stops the countdown, and clearing does not start.
+\item If the timer ends first, clearing starts; when the resident sits back down or picks up the same cup during execution, (person, holding, cup1) starts, the remaining steps are cancelled, and the case is recorded.
+\end{enumerate}
+
+\subsection{UC-03: Revise the FSM at Night}
+Requirements: REF-01, REF-02.
+\begin{enumerate}
+\item At night the day's record and today's FSM go to the reflection model.
+\item The model finds the cancelled clearing of UC-02 and lengthens the drinking timer.
+\item The code checks the new FSM against the ontology lists and saves it, with any violations, as tomorrow's version; if the answer is not an FSM or the call fails, the previous version stays.
+\item The next day, the resident returns within the longer timer and the cup in use is not cleared.
+\end{enumerate}
+
+\subsection{UC-04: Set Up the Robot in a New Home}
+Requirements: UI-01, UI-03, WS-01, WS-02, PRV-03.
+\begin{enumerate}
+\item The dashboard shows a QR code; the Android app scans it and verifies \code{/api/setup} over private-network HTTPS.
+\item The resident enters the address and floor plan, previews the twin, and takes reference photos for localization.
+\item The resident pairs ThinQ appliances, registers infrared remotes, and sets the starting pose and observation positions.
+\item ``Turn on CLOiD'' opens the phone page, which starts sending frames and pose to the server.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/uc.png}
+\caption{NOONCHI during UC-01 and UC-02 (faces blurred; status lines and labels in Korean). (a) The scene graph and the Agent Trace while the resident sits on the sofa: drinking started, the clear-cup plan prepared, and the timer started when the resident left the chair. (b) After the TV turns on, the user FSM moves to watching TV, the check passes, and the robot-FSM steps run. (c) In UC-02 the resident sits back down at the table, and the clearing plan is cancelled.}
+\label{fig:uc}
+\end{figure*}
+
+\section{Limitations and Future Work}
+NOONCHI is designed to isolate one question, when a home robot should act, and our evaluation is scoped accordingly. Three directions extend it.
+
+\textit{From decision to embodiment.} We evaluate the decision layer independently of locomotion and manipulation: released tasks run as robot-FSM steps through the phone interface, so every outcome can be attributed to the timing decision rather than to navigation or grasp success. Because a released task is a typed plan with preconditions, the same interface is intended to drive vision-language-action (VLA) policies on CLOiD without changing the user FSM or the trigger agent.
+
+\textit{From one resident to a household.} The user FSM is defined per resident, and our recordings follow a single resident through daily routines. Multi-resident homes require re-identifying residents across frames and keeping one FSM per person; World State already indexes persons as instances (person1, person2, \ldots), so this extension builds on the existing representation.
+
+\textit{Learning over weeks.} Nightly reflection writes and checks a new user FSM every night. Recordings that span several weeks, including moments when help is due, will show how its arrows and timers settle into a resident's routine.
+
+\section{Discussion}
+Most of our work happened in meetings. Between 2026-10-24 and 2026-12-04 the team held eleven team meetings and four meetings with the instructor, all documented in the shared repository. Deciding what NOONCHI should do was one of our main challenges: in each meeting, members presented proposals and prototypes, compared their results, and revised them as we clarified what the robot needed to do.
+
+We limited the user finite-state machine (FSM) to predefined states, triggers, and robot actions. We also defined an ontology, a shared vocabulary for observations from camera images, such as visible objects and user postures.
+
+We compared scenarios such as clearing a cup after the user left and controlling the TV. These scenarios helped us agree on which events the robot needed to recognize and which actions it needed to perform.
+
+For the coach mode demonstration, we narrowed the proposal to supporting medication routines after meals. In tests with nine AI-generated videos, the prototype rarely recognized medication-taking, and we excluded the mode from the final project.
+
+To address camera privacy, we built and tested a separate prototype that encrypted stored photos and verified the identity of both servers before transferring images.
+
+Through team presentations, scenario reviews, and prototype tests, we defined the scope of NOONCHI around proactive assistance in everyday routines. The cup-clearing scenario illustrates that scope: the system observes the user's activity and decides when to clear the cup after the user leaves.
+
+\begin{thebibliography}{99}
+\bibitem{actiongenome} J. Ji, R. Krishna, L. Fei-Fei, and J. C. Niebles, ``Action Genome: Actions as compositions of spatio-temporal scene graphs,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2020, pp. 10236--10247.
+\bibitem{slatepro} M. Patel, A. Prakash, and S. Chernova, ``Predicting routine object usage for proactive robot assistance,'' in \textit{Proc. Conf. Robot Learning (CoRL)}, PMLR, vol. 229, 2023. [Online]. Available: \url{https://proceedings.mlr.press/v229/patel23a.html}
+\bibitem{yolo26} G. Jocher, J. Qiu, M. Liu, S. Lyu, F. C. Akyon, and M. E. Kalfaoglu, ``Ultralytics YOLO26: Unified real-time end-to-end vision models,'' arXiv:2606.03748, 2026.
+\bibitem{yoloe} A. Wang, L. Liu, H. Chen, Z. Lin, J. Han, and G. Ding, ``YOLOE: Real-time seeing anything,'' in \textit{Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)}, 2025, pp. 24591--24602.
+\bibitem{rtmw} T. Jiang, X. Xie, and Y. Li, ``RTMW: Real-time multi-person 2D and 3D whole-body pose estimation,'' arXiv:2407.08634, 2024.
+\bibitem{onnx} ONNX Runtime developers, ``ONNX Runtime,'' inference engine (onnxruntime-node 1.31). [Online]. Available: \url{https://onnxruntime.ai/}. Accessed: Nov. 27, 2026.
+\bibitem{gazelle} F. Ryan, A. Bati, S. Lee, D. Bolya, J. Hoffman, and J. M. Rehg, ``Gaze-LLE: Gaze target estimation via large-scale learned encoders,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2025, pp. 28874--28884.
+\bibitem{qwen35} Qwen Team, ``Qwen3.5,'' model cards. [Online]. Available: \url{https://huggingface.co/Qwen}
+\bibitem{vllm} W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. E. Gonzalez, H. Zhang, and I. Stoica, ``Efficient memory management for large language model serving with PagedAttention,'' in \textit{Proc. 29th Symp. Operating Systems Principles (SOSP)}, 2023, pp. 611--626, doi: 10.1145/3600006.3613165.
+\bibitem{pam} D. Lee, M. Park, J. Park, D. Hwang, J. Hyung, S. Hwang, B. Lee, and J. Choo, ``An agentic framework for proactive robots with procedural assistance memory,'' in \textit{Proc. Conf. Robot Learning (CoRL)}, 2026, arXiv:2610.21211. [Online]. Available: \url{https://davian-robotics.github.io/PAM/}
+\bibitem{webxr} B. Jones, M. Goregaokar, and R. Cabanier, Eds., ``WebXR Device API,'' W3C Candidate Recommendation Draft, Nov. 2026. [Online]. Available: \url{https://www.w3.org/TR/webxr/}
+\bibitem{rawcamera} A. Cooper, Ed., ``WebXR Raw Camera Access Module,'' W3C Immersive Web Community Group Draft Report, Dec. 2025. [Online]. Available: \url{https://immersive-web.github.io/raw-camera-access/}
+\bibitem{matter} Connectivity Standards Alliance, ``Matter Specification, Version 1.4,'' Nov. 2024.
+\bibitem{thinq} LG Electronics, ``ThinQ Connect: Personal Access Token,'' developer documentation. [Online]. Available: \url{https://thinq.developer.lge.com/en/cloud/docs/thinq-connect/PAT-en}
+\bibitem{openai} OpenAI, ``API overview,'' API reference. [Online]. Available: \url{https://developers.openai.com/api/reference/overview}. Accessed: Nov. 27, 2026.
+\bibitem{neo4j} Neo4j, Inc., ``Neo4j graph database.'' [Online]. Available: \url{https://neo4j.com/}. Accessed: Dec. 10, 2026.
+\bibitem{threejs} three.js authors, ``three.js: JavaScript 3D library,'' release r187. [Online]. Available: \url{https://threejs.org/}. Accessed: Nov. 27, 2026.
+\bibitem{tailscale} Tailscale Inc., ``Tailscale Serve,'' product documentation. [Online]. Available: \url{https://tailscale.com/kb/1312/serve}. Accessed: Nov. 27, 2026.
+\bibitem{vggt} J. Wang, M. Chen, N. Karaev, A. Vedaldi, C. Rupprecht, and D. Novotny, ``VGGT: Visual geometry grounded transformer,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2025, pp. 5294--5306.
+\end{thebibliography}
+
+\end{document}

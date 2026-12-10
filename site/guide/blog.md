@@ -65,7 +65,7 @@ CLOiD는 **온톨로지**로 장면을 읽어 **사용자의 상태를 추적**�
 <div class="np-links">
 <div>
 <div class="np-band">Documentation</div>
-<p><a class="np-file" :href="withBase('/paper/paper_Noonchi.pdf')" target="_blank" rel="noreferrer"><span class="np-pdf">PDF</span><strong>Project Paper</strong></a> <span class="np-link-muted">paper_Noonchi.pdf · 532.9KB</span></p>
+<p><a class="np-file" :href="withBase('/paper/paper_Noonchi.pdf')" target="_blank" rel="noreferrer"><span class="np-pdf">PDF</span><strong>Project Paper</strong></a> <span class="np-link-muted">paper_Noonchi.pdf · 4.61 MB</span></p>
 </div>
 </div>
 
