@@ -66,6 +66,7 @@ CLOiD는 **온톨로지**로 장면을 읽어 **사용자의 상태를 추적**�
 <div>
 <div class="np-band">Documentation</div>
 <p><a class="np-file" :href="withBase('/paper/paper_Noonchi.pdf')" target="_blank" rel="noreferrer"><span class="np-pdf">PDF</span><strong>Project Paper</strong></a> <span class="np-link-muted">paper_Noonchi.pdf · 4.61 MB</span></p>
+<p><a class="np-file" href="https://www.figma.com/deck/HHTAZa23NhMIv4gPB71u2k/NOONCHI-PPT?node-id=813-280&amp;t=3kqQwXHDhtT5R8xy-1" target="_blank" rel="noreferrer"><strong>NOONCHI 발표 자료</strong></a> <span class="np-link-muted">Figma Slides</span></p>
 </div>
 </div>
 
